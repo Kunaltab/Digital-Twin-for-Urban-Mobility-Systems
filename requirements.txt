@@ -1,15 +1,15 @@
-# ── Core data handling ──────────────────────────────────────────────
-pandas>=3.0.6
-numpy>=2.5.3
-pyarrow>=25.0.1               # Parquet file I/O (Curitiba dataset)
+# Data processing
+pandas>=2.2.0
+numpy>=1.26.0
+pyarrow>=15.0.0
 
-# ── Scientific computing / optimisation ─────────────────────────────
-scipy>=1.15.0                  # lsq_linear for dwell time extraction (DwellTimeExtractor)
+# Optimization for dwell time calculation
+scipy>=1.12.0
 
-# ── HTTP & Real-time feed ───────────────────────────────────────────
-requests>=2.34.2              # Delhi OTD API calls
-gtfs-realtime-bindings>=3.0.0 # GTFS-RT protobuf parsing
-protobuf>=7.36.2              # Protocol Buffers (dependency of gtfs-realtime-bindings)
+# For downloading Curitiba data from Hugging Face (optional)
+huggingface_hub>=0.20.0
 
-# ── Dataset download ────────────────────────────────────────────────
-huggingface_hub>=2.0.0        # Curitiba bus dataset download
+# For Delhi API testing (optional - main collection is handled in https://github.com/vishall211/Delhi-Bus-Data-Automation)
+requests>=2.31.0
+gtfs-realtime-bindings>=3.0.0
+protobuf>=4.25.0
