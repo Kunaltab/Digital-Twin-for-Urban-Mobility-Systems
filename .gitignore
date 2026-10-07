@@ -34,6 +34,10 @@ ENV/
 *.secret
 secrets.yaml
 secrets.json
+secrets.py
+secrets_config.py
+secrets_local.py
+credentials.py
 
 # ── macOS ────────────────────────────────────────────────────────────
 .DS_Store

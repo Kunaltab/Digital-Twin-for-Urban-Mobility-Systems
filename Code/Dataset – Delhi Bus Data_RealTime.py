@@ -1,19 +1,27 @@
+import sys
+import os
 import requests
 import pandas as pd
 from google.transit import gtfs_realtime_pb2
 from datetime import datetime
-import os
 
+# Find project root and add to sys.path so we can import secrets
+project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if project not in sys.path:
+    sys.path.insert(0, project)
 
-# Connect to the Delhi real-time API
-api_key = "PWcxa0qGrvXuWNzFR69AawCx9pObDM0U"
-url = ("https://otd.delhi.gov.in/api/realtime/" f"VehiclePositions.pb?key={api_key}")
+# Connect to the Delhi real-time API using local credentials
+try:
+    from credentials import DELHI_API_KEY as api_key
+except (ImportError, AttributeError):
+    api_key = os.environ.get("DELHI_API_KEY", "")
 
+if not api_key or "PASTE" in api_key:
+    print("Error: Delhi OTD API key not found!")
+    print("Please copy credentials_template.py to credentials.py and add your API key.")
+    sys.exit(1)
 
-# Find the project folder
-project = os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__))
-)
+url = f"https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb?key={api_key}"
 
 folder = os.path.join(project, "Datasets", "Delhi Bus Transit Data")
 os.makedirs(folder, exist_ok=True)
