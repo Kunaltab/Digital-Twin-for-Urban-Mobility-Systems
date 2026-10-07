@@ -8,7 +8,7 @@
 
 | Directory / File | Description & Origin |
 | :--- | :--- |
-| **[`Current/`](Current/)** | **Milestone 1 Prototype & MWE (Created 28 Sep – 01 Oct 2026):**<br/>The working benchmark created for the Oct 1 team presentation. Contains the single-file executable [`simple_mwe.py`](Current/simple_mwe.py), visual animated UI [`prototype.html`](Current/prototype.html), and sample data demonstrating **+14.4% ETA accuracy** via stop dwell time extraction. |
+| **[`Progress/`](Progress/)** | **Project Milestones & Deliverables:**<br/>Chronological record of completed and active sprints. Includes [`1_Dwell Time MWE & Prototype – 01 Oct 2026/`](Progress/1_Dwell%20Time%20MWE%20%26%20Prototype%20%E2%80%93%2001%20Oct%202026/) (the working Oct 1st benchmark with [`simple_mwe.py`](Progress/1_Dwell%20Time%20MWE%20%26%20Prototype%20%E2%80%93%2001%20Oct%202026/simple_mwe.py) and interactive dashboard [`prototype.html`](Progress/1_Dwell%20Time%20MWE%20%26%20Prototype%20%E2%80%93%2001%20Oct%202026/prototype.html)). |
 | **[`Code/`](Code/)** | **Pipeline & Automation Code:**<br/>Scripts for data ingestion, GTFS-RT APIs (Delhi bus data), and full-scale data pipelines. |
 | **[`Datasets/`](Datasets/)** | **Large Data Store (Git-Ignored):**<br/>Local storage for the Curitiba BRT dataset (~5.1 GB) and downloaded Delhi transit feeds. Raw data is excluded from version control. |
 | **[`Minutes of Meeting/`](Minutes%20of%20Meeting/)** | **Meeting Records:**<br/>Official team logs from each weekly meeting detailing agreed tasks, decisions, and milestones. |
@@ -42,9 +42,9 @@ cp credentials_template.py credentials.py
 ### 3. Run the Verified Dwell-Time Benchmark
 To run the Curitiba Line 021 Minimum Working Example:
 ```bash
-python Current/simple_mwe.py
+python "Progress/1_Dwell Time MWE & Prototype – 01 Oct 2026/simple_mwe.py"
 ```
-Or open [`Current/prototype.html`](Current/prototype.html) directly in any web browser to see the interactive animated simulation.
+Or open [`Progress/1_Dwell Time MWE & Prototype – 01 Oct 2026/prototype.html`](Progress/1_Dwell%20Time%20MWE%20%26%20Prototype%20%E2%80%93%2001%20Oct%202026/prototype.html) directly in any web browser to see the interactive animated simulation.
 
 ### 4. Fetch Live Delhi Transit Data
 ```bash
