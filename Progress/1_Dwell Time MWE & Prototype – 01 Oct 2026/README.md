@@ -4,7 +4,7 @@
 
 In our team meeting on 28 September 2026, our mentor asked us to build a **Minimum Working Example (MWE)** to test whether we can calculate bus dwell times from low-frequency GPS tracking data. 
 
-On 1 October 2026, Vishal presented this working demo to the team. It proved that:
+On 1 October 2026, I (Vishal )presented this working demo to the team. It proved that:
 1. We can separate dwell time (time spent at stations) from moving time (driving on the road) using a 30-meter stop zone.
 2. Including dwell time dropped our arrival prediction error from **29.5 seconds down to 25.2 seconds**, which is about **14.4% more accurate**.
 
