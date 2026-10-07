@@ -17,9 +17,13 @@ Progress/
 │   ├── FLOWCHART.md                                   ← 4-step architecture diagram
 │   └── data/                                          ← Sample parquet data (runs instantly)
 │
-├── 2_Segment Travel Times & Features – Oct 2026/      ← [Next] Planned: 5-minute interval travel times
+├── 2_Segment Travel Times & Features – Oct 2026/      ← [Completed] Oct 7 Milestone: 5-minute interval road features
+│   ├── README.md                                      ← Feature schema, data dictionary & usage guide
+│   ├── extract_segment_features.py                    ← Python feature extraction engine
+│   ├── segment_features_5min.parquet                  ← Complete 5-min feature training dataset (46 KB)
+│   └── segment_features_sample.csv                    ← 100-row preview table
 │
-└── 3_Baseline Travel Time Models – Oct 2026/          ← [Planned] ANN, Kalman Filter & Historical Baselines
+└── 3_Baseline Travel Time Models – Oct 2026/          ← [Next] Planned: ANN, Kalman Filter & Historical Baselines
 ```
 
 ---
@@ -38,9 +42,15 @@ Progress/
 
 ---
 
-### 2. Segment Travel Times & Features – Oct 2026 *(Upcoming)*
-* **Objective:** Slice routes into physical road links; aggregate travel and dwell times into 5-minute intervals across time-of-day.
-* **Inputs:** Curitiba BRT dataset + Delhi transit data feeds.
+### [2. Segment Travel Times & Features – Oct 2026](2_Segment%20Travel%20Times%20%26%20Features%20%E2%80%93%20Oct%202026/)
+* **Date Completed:** 07 October 2026
+* **Meeting Reference:** [MOM — 01 Oct 2026 (Section 3: Road Segments)](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Minutes%20of%20Meeting/01%20Oct%202026.md#L31-L36) & [MOM — 05 Oct 2026 (Feature Roadmap)](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Minutes%20of%20Meeting/05%20October%202026.md#L14-L18).
+* **Objective:** Divide routes into consecutive stop-to-stop links and bin travel metrics into 5-minute time intervals across 24 hours.
+* **Deliverables:**
+  * [`extract_segment_features.py`](2_Segment%20Travel%20Times%20%26%20Features%20%E2%80%93%20Oct%202026/extract_segment_features.py) — Feature extraction pipeline.
+  * [`segment_features_5min.parquet`](2_Segment%20Travel%20Times%20%26%20Features%20%E2%80%93%20Oct%202026/segment_features_5min.parquet) — 549 segment traversals across 112 segments and 138 5-min intervals.
+  * [`segment_features_sample.csv`](2_Segment%20Travel%20Times%20%26%20Features%20%E2%80%93%20Oct%202026/segment_features_sample.csv) — Visual inspection preview.
+  * [`README.md`](2_Segment%20Travel%20Times%20%26%20Features%20%E2%80%93%20Oct%202026/README.md) — Complete data dictionary & ML loading guide.
 
 ---
 
