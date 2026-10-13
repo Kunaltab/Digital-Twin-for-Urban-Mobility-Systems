@@ -5,7 +5,7 @@ Delhi Bus Transit Data — Local Test Ingestion Script
 NOTE:
   Live production data collection and scheduled compilation for the Delhi
   transit dataset has been decoupled into a dedicated repository using
-  GitHub Actions and cron jobs:
+  Oracle Cloud Infrastructure (OCI):
   👉 https://github.com/vishall211/Delhi-Bus-Data-Automation
 
   This local script is kept here for quick ad-hoc tests and debugging.
