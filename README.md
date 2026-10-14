@@ -21,17 +21,21 @@ Standard transit apps usually predict bus arrival times using simple distance an
 │   │   ├── FLOWCHART.md          # 4-step diagram of how the system works
 │   │   └── data/                 # Sample data for route 021
 │   │
-│   └── 2_Segment Travel Times & Features – Oct 2026/
-│       ├── extract_segment_features.py     # Generates 5-minute road features
-│       ├── segment_features_5min.parquet   # Dataset for training ML models
-│       └── segment_features_sample.csv     # 100-row preview in CSV
+│   ├── 2_Segment Travel Times & Features – Oct 2026/
+│   │   ├── extract_segment_features.py     # Generates 5-minute road features
+│   │   ├── segment_features_5min.parquet   # Prototype dataset (~549 runs)
+│   │   └── segment_features_sample.csv     # 100-row preview in CSV
+│   │
+│   └── 3_Full Scale Features & Preprocessing – Oct 2026/
+│       ├── build_full_dataset.py           # Full-scale pipeline script
+│       ├── full_segment_features_5min.parquet # Production dataset (118,386 runs, ~3.1 MB)
+│       └── full_segment_features_sample.csv   # 100-row preview in CSV
 │
-├── Code/                         # Core code and data ingestion scripts
+├── Code/                         # Dataset preparation scripts
 ├── Datasets/                     # Local data folder (git-ignored, contains full ~5GB Curitiba dataset)
 ├── Minutes of Meeting/           # Team meeting notes from each week
-├── Presentations/                # Slide decks used in mentor reviews
 ├── Resources/                    # Research papers, preliminary reports, and Notion exports
-├── credentials_template.py       # Template for local API keys
+├── DATA_PREPARATION_AND_PREPROCESSING.md  # Data pipeline documentation & ML team handoff guide
 └── requirements.txt              # Python dependencies
 ```
 
@@ -71,5 +75,4 @@ This processes the route into stop-to-stop segments and creates `segment_feature
 
 2. **Delhi Bus Transit Data (India):**
    * We plan to test model generalization on Indian bus data in later stages.
-   * Rather than storing streaming data here, live collection is automated in a separate repository using GitHub Actions and cron jobs:  
-     👉 [https://github.com/vishall211/Delhi-Bus-Data-Automation](https://github.com/vishall211/Delhi-Bus-Data-Automation)
+   * Rather than storing streaming data here, live collection is automated in a separate repository using GitHub Actions and cron jobs: [Delhi-Bus-Data-Automation](https://github.com/vishall211/Delhi-Bus-Data-Automation).
