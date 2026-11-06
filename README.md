@@ -26,16 +26,25 @@ Standard transit apps usually predict bus arrival times using simple distance an
 │   │   ├── segment_features_5min.parquet   # Prototype dataset (~549 runs)
 │   │   └── segment_features_sample.csv     # 100-row preview in CSV
 │   │
-│   └── 3_Full Scale Features & Preprocessing – Oct 2026/
-│       ├── build_full_dataset.py           # Full-scale pipeline script
-│       ├── full_segment_features_5min.parquet # Production dataset (118,386 runs, ~3.1 MB)
-│       └── full_segment_features_sample.csv   # 100-row preview in CSV
+│   ├── 3_Full Scale Features & Preprocessing – Oct 2026/
+│   │   ├── build_full_dataset.py           # Full-scale pipeline script
+│   │   ├── full_segment_features_5min.parquet # Production dataset (118,386 runs, ~3.1 MB)
+│   │   └── full_segment_features_sample.csv   # 100-row preview in CSV
+│   │
+│   └── 4_Complete Dataset Preparation/     # Milestone 4.10: Year 2020 complete dataset (15.15M samples)
+│       ├── build_date_aware_dataset.py     # Production pipeline script (1,390 lines)
+│       ├── date_aware_segment_features_5min.parquet # Multi-line test dataset (617k runs, ~13.1 MB)
+│       ├── date_aware_segment_features_sample.csv   # 100-row preview in CSV
+│       └── README.md                       # Complete pipeline & schema documentation
 │
 ├── Code/                         # Dataset preparation scripts
-├── Datasets/                     # Local data folder (git-ignored, contains full ~5GB Curitiba dataset)
+├── Datasets/                     # Local data folder (git-ignored)
+│   ├── CuritibaResearch_Bus-linear-interpolation/ # Raw 3,830 partitioned Parquet files (~5.1 GB)
+│   ├── Processed/2020_Baseline/  # Master 2020 dataset (15,154,816 rows, ~97.9 MB)
+│   └── Delhi Bus Transit Data/   # Local test ingestion folder
 ├── Minutes of Meeting/           # Team meeting notes from each week
 ├── Resources/                    # Research papers, preliminary reports, and Notion exports
-├── DATA_PREPARATION_AND_PREPROCESSING.md  # Data pipeline documentation & ML team handoff guide
+├── Curitiba_Dataset_Change_Log.md # Work log and dataset reorganization history
 └── requirements.txt              # Python dependencies
 ```
 

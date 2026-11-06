@@ -26,7 +26,13 @@ Progress/
 │   ├── full_segment_features_5min.parquet             ← Full-scale training dataset (~3.1 MB)
 │   └── full_segment_features_sample.csv               ← 100-row preview
 │
-└── 4_Baseline Travel Time Models – Oct 2026/          ← [Next] Train baseline models (Historical Avg, Kalman Filter, ANN)
+├── 4_Complete Dataset Preparation/                    ← [Done] Milestone 4.10: Year 2020 production dataset (15.15M samples)
+│   ├── build_date_aware_dataset.py                    ← Production pipeline script (1,390 lines)
+│   ├── date_aware_segment_features_5min.parquet       ← Initial multi-line dataset (617k runs, ~13.1 MB)
+│   ├── date_aware_segment_features_sample.csv         ← 100-row preview
+│   └── README.md                                      ← Pipeline & schema documentation
+│
+└── 5_Baseline Travel Time Models/                     ← [Next] Train baseline models (Historical Avg, Kalman Filter, ANN)
 ```
 
 ---
@@ -56,5 +62,13 @@ Progress/
 
 ---
 
-### 4. Baseline Travel Time Models (Planned)
-* **Goal:** Train and compare baseline models (Historical Average, Kalman Filter, Lasso, Random Forest, ANN) using the full-scale feature dataset generated in Milestone 3.
+### 4. Date-Aware Complete Dataset Preparation — Milestone 4.10 (Nov 2026)
+* **Goal:** Ingest the reorganized date-partitioned Curitiba dataset, pairing daily tracking with identical-date route layouts and operational metadata (`bus_lines`).
+* **Key Enhancements:** Eliminates route drift across 2017–2026, normalizes diacritics, computes Haversine inter-stop distance, extracts 5-minute bins, and stratifies by weekday/weekend.
+* **Master Output:** `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` (**15,154,816 segment traversal records**, **97.9 MB**) covering complete year 2020 for lines 020 and 021.
+* **Test Batch Deliverable:** `date_aware_segment_features_5min.parquet` (617,335 runs, ~13.1 MB).
+
+---
+
+### 5. Baseline Travel Time Models (Planned)
+* **Goal:** Train and compare baseline models (Historical Average, Kalman Filter, Lasso, Random Forest, ANN) using the clean date-aware production dataset generated in Milestone 4.

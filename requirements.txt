@@ -13,3 +13,7 @@ huggingface_hub>=0.20.0
 requests>=2.31.0
 gtfs-realtime-bindings>=3.0.0
 protobuf>=4.25.0
+
+# Baseline modeling & analysis (1_Main.ipynb)
+scikit-learn>=1.4.0
+matplotlib>=3.8.0

@@ -66,8 +66,9 @@ credentials.py
 
 # Curitiba dataset — downloaded from Hugging Face (~5 GB, stored on Google Drive)
 # README.md inside this folder IS committed; only the data sub-folders are ignored.
-Datasets/Curitibaresearch_Bus-linear-interpolation/bus_itineraries/
-Datasets/Curitibaresearch_Bus-linear-interpolation/bus_tracking/
+Datasets/CuritibaResearch_Bus-linear-interpolation/bus_itineraries/
+Datasets/CuritibaResearch_Bus-linear-interpolation/bus_tracking/
+Datasets/CuritibaResearch_Bus-linear-interpolation/bus_lines/
 
 # Delhi real-time snapshots — re-generated on each run
 # README.md inside this folder IS committed; only the CSV snapshots are ignored.
@@ -75,7 +76,9 @@ Datasets/Delhi Bus Transit Data/*.csv
 
 # Any other raw/processed dataset folders
 Datasets/raw/
+Datasets/Raw/
 Datasets/processed/
+Datasets/Processed/
 Datasets/cache/
 
 # ── Output / results ──────────────────────────────────────────────────
