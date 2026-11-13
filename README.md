@@ -32,7 +32,7 @@ Standard transit apps usually predict bus arrival times using simple distance an
 │   │   └── full_segment_features_sample.csv   # 100-row preview in CSV
 │   │
 │   └── 4_Complete Dataset Preparation/     # Milestone 4.10: Year 2020 complete dataset (15.15M samples)
-│       ├── build_date_aware_dataset.py     # Production pipeline script (1,390 lines)
+│       ├── build_date_aware_dataset.py     # Production pipeline script (1,042 lines)
 │       ├── date_aware_segment_features_5min.parquet # Multi-line test dataset (617k runs, ~13.1 MB)
 │       ├── date_aware_segment_features_sample.csv   # 100-row preview in CSV
 │       └── README.md                       # Complete pipeline & schema documentation

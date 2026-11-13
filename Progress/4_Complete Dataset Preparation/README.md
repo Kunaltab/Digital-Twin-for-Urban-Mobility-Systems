@@ -15,7 +15,7 @@ This folder contains the **Date-Aware Multi-Line Feature Extraction Pipeline** a
 
 | File / Dataset | Location | Format / Size | Description |
 | :--- | :--- | :--- | :--- |
-| **[`build_date_aware_dataset.py`](build_date_aware_dataset.py)** | `Progress/4_Complete Dataset Preparation/` | Python Script (1,390 lines) | Production multi-line date-aware pipeline (Milestone 4.10). Handles year 2020 calendar data, date-specific geometries, Haversine distances, 5-min bins, and exports consolidated Parquet/CSV. |
+| **[`build_date_aware_dataset.py`](build_date_aware_dataset.py)** | `Progress/4_Complete Dataset Preparation/` | Python Script (1,042 lines) | Production multi-line date-aware pipeline (Milestone 4.10). Handles year 2020 calendar data, date-specific geometries, Haversine distances, 5-min bins, and exports consolidated Parquet/CSV. |
 | **`2020_complete_segment_features.parquet`** | `Datasets/Processed/2020_Baseline/` | Parquet (**97.9 MB**, 15,154,816 rows) | **The Master 2020 Production Dataset** for baseline ML & Deep Learning models. Covers complete calendar year 2020 for lines 020 & 021 across all operational days. |
 | **`2020_complete_segment_features_sample.csv`** | `Datasets/Processed/2020_Baseline/` | CSV (~329 KB, 1,000 rows) | 1,000-row preview for inspection in Excel or VS Code. |
 | **`date_aware_segment_features_5min.parquet`** | `Progress/4_Complete Dataset Preparation/` | Parquet (13.09 MB, 617,335 rows) | Initial multi-line test batch dataset across 30 dates. |

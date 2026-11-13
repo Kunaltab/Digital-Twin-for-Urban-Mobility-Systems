@@ -27,7 +27,7 @@ Progress/
 │   └── full_segment_features_sample.csv               ← 100-row preview
 │
 ├── 4_Complete Dataset Preparation/                    ← [Done] Milestone 4.10: Year 2020 production dataset (15.15M samples)
-│   ├── build_date_aware_dataset.py                    ← Production pipeline script (1,390 lines)
+│   ├── build_date_aware_dataset.py                    ← Production pipeline script (1,042 lines)
 │   ├── date_aware_segment_features_5min.parquet       ← Initial multi-line dataset (617k runs, ~13.1 MB)
 │   ├── date_aware_segment_features_sample.csv         ← 100-row preview
 │   └── README.md                                      ← Pipeline & schema documentation
