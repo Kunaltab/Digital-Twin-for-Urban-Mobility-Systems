@@ -1,10 +1,11 @@
-Method Type,Approach,Name,Average Error (MAE),MAE_num,RMSE (sec),R² Score,Training Time,Gain vs Guess,Beats Past Avg?
-Trained ML Model,Tree Ensemble,Random Forest (Decision Trees),22.8s,22.8,48.92,0.7309,0.45s,+55.8%,✅ YES
-Trained ML Model,Tree Ensemble,Gradient Boosting (GBDT),26.2s,26.24,53.68,0.676,0.54s,+49.1%,✅ YES
-Reference Baseline (Non-ML),Past Average Lookup,Bus Stop Historical Average,31.4s,31.36,54.5,0.6659,0.00s,+39.2%,—
-Reference Baseline (Non-ML),Past Average Lookup,Bus Stop + Time of Day Average,31.4s,31.36,54.5,0.6659,0.01s,+39.2%,—
-Trained ML Model,Neural Network,Neural Network (ANN),37.9s,37.9,67.76,0.4837,3.95s,+26.6%,❌ NO
-Trained ML Model,State-Space Model,Kalman Filter Speed Tracker,39.1s,39.14,81.9,0.2456,0.00s,+24.1%,❌ NO
-Reference Baseline (Non-ML),Physics Rule,Distance ÷ Speed Formula,40.1s,40.07,86.75,0.1537,0.00s,+22.3%,—
-Trained ML Model,Linear Model,Linear Regression,49.2s,49.24,79.34,0.2921,0.00s,+4.6%,❌ NO
-Reference Baseline (Non-ML),Simple Guess,Overall Median Guess,51.6s,51.6,100.99,-0.1469,0.00s,0.0%,—
+Category,Approach,Model Name,MAE (sec),RMSE (sec),R² Score,Train Time,Error Reduction vs Guess
+Trained ML Model,Boosted Trees,Gradient Boosting (GBDT),21.13,47.64,0.3525,0.56s,+38.6%
+Trained ML Model,Feedforward Neural Net,Neural Network (ANN),23.67,50.51,0.2722,2.23s,+31.2%
+Trained ML Model,Bagged Trees,Random Forest,25.47,57.02,0.0724,1.11s,+26.0%
+Trained ML Model,Linear Model,Linear Regression,25.87,52.18,0.2233,<0.01s,+24.8%
+Trained ML Model,Dynamic State-Space,Kalman Filter Speed Tracker,30.89,57.95,0.0418,0.07s,+10.3%
+Reference Baseline (Non-ML),Kinematic Formula,Physics Rule (Distance / Speed),31.11,55.88,0.1093,<0.01s,+9.6%
+Deep Sequence Model,Recurrent Neural Net (PyTorch),Trip LSTM (Deep Sequence),33.51,61.6,-0.1138,4.13s,+2.6%
+Reference Baseline (Non-ML),Fixed Constant,Overall Median Guess,34.42,61.47,-0.078,<0.01s,+0.0%
+Reference Baseline (Non-ML),Lookup Table,Bus Stop Historical Average,35.69,57.44,0.0586,0.02s,+-3.7%
+Reference Baseline (Non-ML),Sequential Heuristic,Trip Last-Stop Persistence,41.21,70.69,-0.4255,<0.01s,+-19.7%

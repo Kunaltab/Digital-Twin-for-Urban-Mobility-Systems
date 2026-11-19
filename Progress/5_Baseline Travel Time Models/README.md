@@ -1,12 +1,17 @@
-# Milestone 5: Bus Travel Time Prediction — ML Models vs. Non-ML Baselines
+# Milestone 5: Bus Travel Time Prediction — Sequence-Aware ML & Deep Models vs. Non-ML Baselines
 
 ## 📌 What is This Milestone About?
 
 In this milestone, we predict **how many seconds a bus will take to reach the next stop**.
 
-We clearly separate our experiments into two distinct groups:
-1. **Non-ML Reference Baselines (NOT Models):** Simple rules, guesses, or spreadsheet-style lookups (like calculating the past average). There is no machine learning here. They act as reference benchmarks to answer: *"Is machine learning even better than a simple past average?"*
-2. **Trained Machine Learning Models (The 5 Real Models):** Algorithms that learn patterns from training data (Linear Regression, Kalman Filter, Random Forest, Gradient Boosting, and Neural Network).
+In this updated version, every bus trip is structured as a **connected sequence of consecutive stops**:
+
+$$\text{Trip } \mathcal{T}: \quad [\text{Stop}_1] \xrightarrow{\Delta t_1} [\text{Stop}_2] \xrightarrow{\Delta t_2} [\text{Stop}_3] \dots \xrightarrow{\Delta t_{N-1}} [\text{Stop}_N]$$
+
+We evaluate three distinct tiers of approaches on the exact same unseen future bus trips:
+1. **Non-ML Reference Baselines (NOT Models):** Fixed guesses, physics speed formulas, historical stop lookups, and last-stop persistence heuristics.
+2. **Sequence-Informed Machine Learning Models:** Tabular algorithms (Linear Regression, Kalman Filter, ANN, Random Forest, GBDT) that receive both link features and the **upstream stop's observed travel time** (`prev_travel_time_sec`).
+3. **Deep Sequence Models:** Recurrent deep learning models (PyTorch Causal Trip LSTM) that pass hidden memory states continuously across the whole trip.
 
 ---
 
@@ -14,41 +19,40 @@ We clearly separate our experiments into two distinct groups:
 
 | File | What It Does |
 | :--- | :--- |
-| **[`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb)** | **The Complete Interactive Notebook:** Pre-executed notebook containing clean code, markdown explanations, and 3 diagnostic charts. |
-| **`results/metrics_comparison.csv`** | Official numbers table showing which methods are ML models vs non-ML baselines. |
-| **`results/baseline_model_diagnostics.png`** | 3 visual plots showing ML models in green vs Non-ML baselines in blue. |
+| **[`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb)** | **The Complete Interactive Notebook:** Pre-executed notebook containing clean code, markdown explanations, sequence tensor builders, and 3 diagnostic charts. |
+| **`results/metrics_comparison.csv`** | Official numbers table showing all evaluated methods across categories. |
+| **`results/baseline_model_diagnostics.png`** | 3 visual diagnostic plots comparing accuracy leaderboard, prediction distributions, and error spreads. |
 
 ---
 
-## 🏆 Final Scoreboard: 5 Real Models vs. 4 Non-ML Baselines
+## 🏆 Final Scoreboard: Sequence-Aware Trip Evaluation
 
-All approaches were evaluated on the **exact same unseen future trips** (held-out chronological test set):
+All approaches were evaluated on **600 held-out future trips (18,271 stop segments)** in strict chronological order:
 
-| Rank | Is It an ML Model? | Method Name | Average Error (MAE) ↓ | How Accurate? ($R^2$) ↑ | Beats Past Average? |
-| :---: | :--- | :--- | :---: | :---: | :---: |
-| 🥇 **1** | 🤖 **Trained ML Model** | **Random Forest (Decision Trees)** | **22.8 seconds** | **73.1%** ($0.7309$) | **✅ YES (+27.4% better)** |
-| 🥈 **2** | 🤖 **Trained ML Model** | **Gradient Boosting (GBDT)** | **26.2 seconds** | **67.6%** ($0.6760$) | **✅ YES (+16.6% better)** |
-| 🥉 **3** | 📊 **Reference Baseline (Non-ML)** | **Bus Stop Historical Average** | **31.4 seconds** | **66.6%** ($0.6659$) | **— (The Benchmark)** |
-| **4** | 📊 **Reference Baseline (Non-ML)** | **Bus Stop + Time of Day Average** | **31.4 seconds** | **66.6%** ($0.6659$) | **—** |
-| **5** | 🤖 **Trained ML Model** | **Neural Network (ANN)** | **37.9 seconds** | **48.4%** ($0.4837$) | **❌ NO (worse than past avg)** |
-| **6** | 🤖 **Trained ML Model** | **Kalman Filter Speed Tracker** | **39.1 seconds** | **24.6%** ($0.2456$) | **❌ NO (worse than past avg)** |
-| **7** | 📊 **Reference Baseline (Non-ML)** | **Distance ÷ Speed Formula** | **40.1 seconds** | **15.4%** ($0.1537$) | **—** |
-| **8** | 🤖 **Trained ML Model** | **Linear Regression** | **49.2 seconds** | **29.2%** ($0.2921$) | **❌ NO (worse than past avg)** |
-| **9** | 📊 **Reference Baseline (Non-ML)** | **Overall Median Guess** | **51.6 seconds** | **0.0%** ($-0.1469$) | **— (Basic Guess)** |
+| Rank | Category | Model Name | Approach | Average Error (MAE) ↓ | RMSE ↓ | $R^2$ Score ↑ | Error Reduction vs Guess |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| 🥇 **1** | 🤖 **Trained ML Model** | **Gradient Boosting (GBDT)** | Boosted Trees | **21.13 seconds** | 47.64s | **0.3525** | **+38.6%** |
+| 🥈 **2** | 🤖 **Trained ML Model** | **Neural Network (ANN)** | Feedforward Net | **23.67 seconds** | 50.51s | **0.2722** | **+31.2%** |
+| 🥉 **3** | 🤖 **Trained ML Model** | **Random Forest** | Bagged Trees | **25.47 seconds** | 57.02s | 0.0724 | **+26.0%** |
+| **4** | 🤖 **Trained ML Model** | **Linear Regression** | Ridge Linear | **25.87 seconds** | 52.18s | 0.2233 | **+24.8%** |
+| **5** | 🤖 **Trained ML Model** | **Kalman Filter Speed Tracker** | Dynamic State-Space | **30.89 seconds** | 57.95s | 0.0418 | **+10.3%** |
+| **6** | 📊 **Reference Baseline (Non-ML)** | **Physics Rule (Distance / Speed)** | Kinematic Formula | **31.11 seconds** | 55.88s | 0.1093 | +9.6% |
+| **7** | 🧠 **Deep Sequence Model** | **Trip LSTM (Deep Sequence)** | Causal RNN (PyTorch) | **33.51 seconds** | 61.60s | -0.1138 | +2.6% |
+| **8** | 📊 **Reference Baseline (Non-ML)** | **Overall Median Guess** | Fixed Constant | **34.42 seconds** | 61.47s | -0.0780 | 0.0% |
+| **9** | 📊 **Reference Baseline (Non-ML)** | **Bus Stop Historical Average** | Lookup Table | **35.69 seconds** | 57.44s | 0.0586 | -3.7% |
+| **10** | 📊 **Reference Baseline (Non-ML)** | **Trip Last-Stop Persistence** | Sequential Heuristic | **41.21 seconds** | 70.69s | -0.4255 | -19.7% |
 
 ---
 
-## 🔬 Key Takeaways :
+## 🔬 Key Takeaways:
 
-1. **Only 2 Machine Learning Models Actually Beat Past History:**
-   * **Random Forest (Winner):** Off by only **22.8 seconds** (beats past stop average by **+27.4%**).
-   * **Gradient Boosting (Runner-Up):** Off by **26.2 seconds** (beats past stop average by **+16.6%** and trains in **under 0.5s**).
-2. **Simple Models (Linear Regression, Kalman Filter, Simple ANN) Performed WORSE than the Past Average:**
-   * Bus travel time is full of non-linear traffic delays and stop passenger boarding.
-   * Simple linear and shallow neural models failed to beat the simple past stop average ($31.4\text{s}$).
-3. **Evening Rush Hour Bottleneck (5:00 PM – 7:30 PM):**
-   * Even Random Forest has higher errors during the evening rush hour because of unexpected traffic jams and queue spillovers along the corridor.
-   * This provides the motivation for **Milestone 6: Deep Sequence / Transformer Models** (Nishant & Priya) to model corridor-wide traffic propagation!
+1. **Upstream Delay Information Dramatically Boosts Prediction:**
+   * Adding the previous segment's observed travel time (`prev_travel_time_sec`) allows tree and neural models to understand whether a bus is currently encountering congestion.
+   * **GBDT achieves 21.13s MAE** (+38.6% error reduction over the median guess).
+2. **True Trip-Level Splitting Eliminates Leakage:**
+   * In this update, records are partitioned strictly by complete bus trips in chronological order (2,800 train trips $\to$ 600 validation trips $\to$ 600 future test trips).
+3. **Gateway to Milestone 6 (Transformers & TCNs):**
+   * The PyTorch sequence tensor pipeline (`[batch_size, seq_len, features]`) demonstrated in Part C connects directly with teammate deep learning architectures (Transformers with causal attention and Temporal Convolutional Networks).
 
 ---
 
@@ -58,4 +62,4 @@ All approaches were evaluated on the **exact same unseen future trips** (held-ou
 # Open the notebook in VS Code or JupyterLab
 jupyter lab "Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb"
 ```
-Click **"Run All"** — it executes in ~8 seconds.
+Click **"Run All"** — it executes in under 15 seconds.
