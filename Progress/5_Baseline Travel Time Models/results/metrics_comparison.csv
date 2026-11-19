@@ -1,0 +1,10 @@
+Tier,Model,MAE (sec),RMSE (sec),MAPE (%),R² Score,Fit Time (s),Improvement (%)
+Level 3: Ensembles,Random Forest Regressor,22.8,48.92,21.59,0.7309,0.442,55.8
+Level 3: Ensembles,Hist Gradient Boosting (GBDT),26.24,53.68,26.09,0.676,1.136,49.1
+Level 1: Historical,Segment Historical Mean,31.36,54.5,46.09,0.6659,0.003,39.2
+Level 1: Historical,Time & Weekend-Stratified Mean,31.36,54.5,46.09,0.6659,0.015,39.2
+Level 4: Neural,Multi-Layer Perceptron (ANN),35.18,74.38,29.26,0.3779,3.674,31.8
+Level 2: Linear,1D Velocity State-Space Filter,39.14,81.9,48.78,0.2456,0.001,24.1
+Level 0: Naive,Kinematic Physics Model,40.07,86.75,68.22,0.1537,0.0,22.3
+Level 2: Linear,Ridge Regression (L2),49.24,79.34,85.73,0.2921,0.002,4.6
+Level 0: Naive,Global Training Median,51.6,100.99,55.21,-0.1469,0.001,0.0

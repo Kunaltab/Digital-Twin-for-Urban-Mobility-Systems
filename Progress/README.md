@@ -32,7 +32,12 @@ Progress/
 │   ├── date_aware_segment_features_sample.csv         ← 100-row preview
 │   └── README.md                                      ← Pipeline & schema documentation
 │
-└── 5_Baseline Travel Time Models/                     ← [Next] Train baseline models (Historical Avg, Kalman Filter, ANN)
+├── 5_Baseline Travel Time Models/                     ← [Done] Milestone 5: Complete leak-free baseline benchmark suite
+│   ├── 05_Baseline_Travel_Time_Models.ipynb           ← Unified self-contained modeling notebook (9 models)
+│   ├── README.md                                      ← Benchmark leaderboard & error analysis
+│   └── results/                                       ← metrics_comparison.csv & diagnostic PNGs
+│
+└── 6_Deep Learning & Spatial Sequence Models/         ← [Next] Sequence & Transformer models (Nishant & Priya)
 ```
 
 ---
@@ -75,5 +80,15 @@ Progress/
 
 ---
 
-### 5. Baseline Travel Time Models (Planned)
-* **Goal:** Train and compare baseline models (Historical Average, Kalman Filter, Lasso, Random Forest, ANN, and Deep Learning architectures) using the clean date-aware production datasets (`2020_complete_segment_features.parquet` and `curitiba_complete_features.parquet`).
+### 5. Baseline Travel Time Models (Nov 2026)
+* **Goal:** Establish a progressive hierarchy of arrival-time prediction models evaluated on a strict chronological 70/15/15 held-out test split with zero target leakage.
+* **Top Performer:** **Random Forest Regressor** achieved **22.80s MAE** and **$R^2 = 0.7309$** (+55.8% accuracy gain over naive median baseline), closely followed by **Histogram Gradient Boosting (GBDT)** with **26.24s MAE** and sub-second training latency.
+* **Deliverables:**
+  * Self-contained, executed notebook: [`Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb`](5_Baseline%20Travel%20Time%20Models/05_Baseline_Travel_Time_Models.ipynb)
+  * Milestone documentation & leaderboard: [`Progress/5_Baseline Travel Time Models/README.md`](5_Baseline%20Travel%20Time%20Models/README.md)
+  * Metrics export: `Progress/5_Baseline Travel Time Models/results/metrics_comparison.csv`
+
+---
+
+### 6. Deep Learning & Spatial Sequence Models (Planned)
+* **Goal:** Recreate and advance deep sequence models (Transformers & Spatial Temporal GNNs) to beat the 22.80s baseline by modeling upstream propagation and corridor network effects (lead: Nishant).

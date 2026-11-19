@@ -28,6 +28,7 @@ ENV/
 .ipynb_checkpoints/
 *.ipynb
 !Code/04_Digital_Twin_Concise_EDA.ipynb
+!Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb
 
 # ── Environment / secrets ────────────────────────────────────────────
 .env
@@ -84,7 +85,7 @@ Datasets/cache/
 
 # ── Output / results ──────────────────────────────────────────────────
 outputs/
-results/
+/results/
 figures/
 
 

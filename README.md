@@ -31,11 +31,16 @@ Standard transit apps usually predict bus arrival times using simple distance an
 │   │   ├── full_segment_features_5min.parquet # Production dataset (118,386 runs, ~3.1 MB)
 │   │   └── full_segment_features_sample.csv   # 100-row preview in CSV
 │   │
-│   └── 4_Complete Dataset Preparation/     # Milestone 4.10: Year 2020 complete dataset (15.15M samples)
-│       ├── build_2020_complete_dataset.py  # Production pipeline script (1,042 lines)
-│       ├── date_aware_segment_features_5min.parquet # Multi-line test dataset (617k runs, ~13.1 MB)
-│       ├── date_aware_segment_features_sample.csv   # 100-row preview in CSV
-│       └── README.md                       # Complete pipeline & schema documentation
+│   ├── 4_Complete Dataset Preparation/     # Milestone 4.10: Year 2020 complete dataset (15.15M samples)
+│   │   ├── build_2020_complete_dataset.py  # Production pipeline script (1,042 lines)
+│   │   ├── date_aware_segment_features_5min.parquet # Multi-line test dataset (617k runs, ~13.1 MB)
+│   │   ├── date_aware_segment_features_sample.csv   # 100-row preview in CSV
+│   │   └── README.md                       # Complete pipeline & schema documentation
+│   │
+│   └── 5_Baseline Travel Time Models/      # Milestone 5: Leak-free baseline model benchmark suite
+│       ├── 05_Baseline_Travel_Time_Models.ipynb # Complete, self-contained modeling notebook (9 models)
+│       ├── README.md                       # Benchmark leaderboard & insights
+│       └── results/                        # Metrics CSV & diagnostic plots
 │
 ├── Code/                         # Dataset preparation and compilation scripts
 │   ├── 01_Raw_Dataset – Curitiba Bus Linear Interpolation.py # Organizes raw data from Hugging Face
@@ -90,6 +95,12 @@ Extracts all 2020 operational days across core BRT lines, generating `2020_compl
 python "Code/03_Complete_Compiled_Curitibia Bus Data.py"
 ```
 Compiles raw Curitiba data across all years (2017–2026) and lines into a single, unified Parquet file (`curitiba_complete_features.parquet`) with all 38 engineered features, streaming directly via `pyarrow.parquet.ParquetWriter` for flat memory usage.
+
+### 6. Train & Evaluate Baseline Models (Milestone 5)
+```bash
+jupyter lab "Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb"
+```
+Runs the leak-free, chronological evaluation of 9 baseline models (Random Forest, Histogram GBDT, Historical Averages, ANN, Ridge, and State-Space filter) and outputs the benchmark leaderboard and diagnostic curves.
 
 ---
 
