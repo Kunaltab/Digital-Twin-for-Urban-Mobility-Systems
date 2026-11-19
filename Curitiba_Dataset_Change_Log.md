@@ -2,7 +2,7 @@
 
 **Project:** Digital Twin for Urban Mobility Systems\
 **Dataset:** `curitibaresearch/bus-linear-interpolation`\
-**Status:** Full dataset reorganization confirmed for all three categories (`bus_itineraries`: 1,303, `bus_tracking`: 1,224, `bus_lines`: 1,303); Milestone 4 (2020 complete baseline: 15.15M rows) completed; Master single Parquet compilation pipeline (38 features, all years/lines) implemented in `Code/Complete_Compiled_Curitibia Bus Data.py`.
+**Status:** Full dataset reorganization confirmed for all three categories (`bus_itineraries`: 1,303, `bus_tracking`: 1,224, `bus_lines`: 1,303); Milestone 4 (2020 complete baseline: 15.15M rows) completed; Master single Parquet compilation pipeline (38 features, all years/lines) implemented in `Code/03_Complete_Compiled_Curitibia Bus Data.py`.
 
 ------------------------------------------------------------------------
 
@@ -295,7 +295,7 @@ itinerary and line configuration. This completely eliminates route drift over th
 
 To provide machine learning engineers (Priya and Nishant) with an unconstrained,
 model-ready dataset covering the entire Curitiba BRT system, we implemented:
-[`Code/Complete_Compiled_Curitibia Bus Data.py`](Code/Complete_Compiled_Curitibia%20Bus%20Data.py).
+[`Code/03_Complete_Compiled_Curitibia Bus Data.py`](Code/03_Complete_Compiled_Curitibia%20Bus%20Data.py).
 
 ### Core Architecture & Innovations:
 1. **Zero Artificial Constraints:** Compiles all 1,224 available dates and all bus lines across 2017–2026.

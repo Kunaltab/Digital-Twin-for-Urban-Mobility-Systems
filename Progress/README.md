@@ -69,7 +69,7 @@ Progress/
 * **2020 Baseline Deliverable:** `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` (**15,154,816 segment traversal records**, **97.9 MB**) covering complete year 2020 for lines 020 and 021.
 * **Test Batch Deliverable:** `date_aware_segment_features_5min.parquet` (617,335 runs, ~13.1 MB).
 * **Master All-Years Compilation Pipeline:**
-  * Script: [`Code/Complete_Compiled_Curitibia Bus Data.py`](../Code/Complete_Compiled_Curitibia%20Bus%20Data.py)
+  * Script: [`Code/03_Complete_Compiled_Curitibia Bus Data.py`](../Code/03_Complete_Compiled_Curitibia%20Bus%20Data.py)
   * Output: `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet`
   * Features: Comprehensive **38-column schema** uniting Milestones 1, 2, 3, and 4 (including category dwell priors, net moving times, segment traffic baselines, congestion index, temporal 5-min bins, and GPS interpolation flags) across all dates (2017–2026) and all routes without artificial constraints.
 

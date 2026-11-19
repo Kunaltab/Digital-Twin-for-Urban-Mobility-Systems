@@ -8,16 +8,14 @@ This folder contains the core data engineering, ingestion, data cleaning, explor
 
 | File | Type | Primary Purpose | Key Outputs / Artifacts |
 | :--- | :--- | :--- | :--- |
-| **[`Complete_Compiled_Curitibia Bus Data.py`](Complete_Compiled_Curitibia%20Bus%20Data.py)** | Python Script (565 lines) | **Master Unified Compilation Pipeline.** Processes all available years (2017–2026) and all Curitiba bus routes into a single consolidated Parquet file with zero artificial filters. | `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet` (38 features)<br/>`curitiba_complete_features_sample.csv` (1,000 rows) |
 | **[`01_Raw_Dataset – Curitiba Bus Linear Interpolation.py`](01_Raw_Dataset%20%E2%80%93%20Curitiba%20Bus%20Linear%20Interpolation.py)** | Python Script | Reorganizes raw Hugging Face Parquet snapshots into human-readable date partitions (`YYYY/Mon/DD-Mon-YYYY`) across itineraries, tracking, and lines. | 3,830 partitioned Parquet files (~5.1 GB) in `Datasets/CuritibaResearch_Bus-linear-interpolation/` |
-| **[`02_Clean_Sample_Dataset.py`](02_Clean_Sample_Dataset.py)** | Python Script | Performs data quality audits, detects duplicate keys, and correlates `next_stop_delta_s` against geodesic Haversine distance ($R^2 > 0.99$). | Data validation reports & distance audit metrics |
-| **[`Raw_Dataset – Delhi Bus Data_RealTime.py`](Raw_Dataset%20%E2%80%93%20Delhi%20Bus%20Data_RealTime.py)** | Python Script | Real-time GTFS-RT Protocol Buffer ingestion client for Delhi bus transit (DIMTS/DTC) for cross-city transferability tests. | Live vehicle position snapshots |
-| **[`03_EDA on Sample Data.ipynb`](03_EDA%20on%20Sample%20Data.ipynb)** | Jupyter Notebook (62 cells) | Deep Exploratory Data Analysis covering ping intervals, route layouts, speed distributions, and stop arrival times. | Comprehensive charts & distribution histograms |
-| **[`Digital_Twin_Concise_EDA.ipynb`](Digital_Twin_Concise_EDA.ipynb)** | Jupyter Notebook (25 cells) | Executive summary EDA highlighting dwell time mechanics, rush hour drops, and corridor comparisons for stakeholder reviews. | Visual dashboards and key findings |
+| **[`02_Raw_Dataset – Delhi Bus Data_RealTime.py`](02_Raw_Dataset%20%E2%80%93%20Delhi%20Bus%20Data_RealTime.py)** | Python Script | Real-time GTFS-RT Protocol Buffer ingestion client for Delhi bus transit (DIMTS/DTC) for cross-city transferability tests. | Live vehicle position snapshots |
+| **[`03_Complete_Compiled_Curitibia Bus Data.py`](03_Complete_Compiled_Curitibia%20Bus%20Data.py)** | Python Script (565 lines) | **Master Unified Compilation Pipeline.** Processes all available years (2017–2026) and all Curitiba bus routes into a single consolidated Parquet file with zero artificial filters. | `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet` (38 features)<br/>`curitiba_complete_features_sample.csv` (1,000 rows) |
+| **[`04_Digital_Twin_Concise_EDA.ipynb`](04_Digital_Twin_Concise_EDA.ipynb)** | Jupyter Notebook (25 cells) | Focused, executive Exploratory Data Analysis covering dwell time mechanics, speed distributions, rush-hour drops, and target leakage prevention guidelines. | 10 pre-computed visual figures and distribution dashboards |
 
 ---
 
-## 🌟 Master Compilation Pipeline: `Complete_Compiled_Curitibia Bus Data.py`
+## 🌟 Master Compilation Pipeline: `03_Complete_Compiled_Curitibia Bus Data.py`
 
 This script was designed to eliminate the limitations of small sample batches and provide machine learning researchers (Priya & Nishant) with an unconstrained, production-grade dataset for training arrival-time prediction and digital twin models.
 
@@ -35,16 +33,16 @@ This script was designed to eliminate the limitations of small sample batches an
 ### Command-Line Usage:
 ```bash
 # Run default full compilation (all years, all lines)
-python "Code/Complete_Compiled_Curitibia Bus Data.py"
+python "Code/03_Complete_Compiled_Curitibia Bus Data.py"
 
 # Compile specific years only (e.g., 2020 and 2021)
-python "Code/Complete_Compiled_Curitibia Bus Data.py" --years 2020,2021
+python "Code/03_Complete_Compiled_Curitibia Bus Data.py" --years 2020,2021
 
 # Compile specific bus lines only (e.g., lines 020 and 021)
-python "Code/Complete_Compiled_Curitibia Bus Data.py" --lines 020,021
+python "Code/03_Complete_Compiled_Curitibia Bus Data.py" --lines 020,021
 
 # Adjust batch commit size (default: 50 dates per flush)
-python "Code/Complete_Compiled_Curitibia Bus Data.py" --chunk-size 100
+python "Code/03_Complete_Compiled_Curitibia Bus Data.py" --chunk-size 100
 ```
 
 ---
