@@ -1,73 +1,63 @@
-# Milestone 5: Baseline Travel Time Models & Benchmark Leaderboard
+# Milestone 5: Bus Travel Time Baseline Models
 
-## 📌 Overview
+## 📌 What is This Milestone About?
 
-This milestone establishes the foundational baseline models for bus arrival time prediction across stop-to-stop road links in Curitiba.
+In this milestone, we want to answer a simple question:  
+**"How accurately can we predict how many seconds a bus will take to reach the next stop?"**
 
-Following our team meetings and mentor directives:
-1. **Strict Anti-Leakage Protocol:** Excluded target-derived features (`net_moving_sec`, `speed_kmh`, `congestion_index`, and `arrival_time`).
-2. **Chronological Train/Validation/Test Split:** Standard random splitting introduces catastrophic temporal leakage in transit time-series. We partitioned data chronologically into **70% Training**, **15% Validation**, and **15% Held-Out Test**.
-3. **Single Self-Contained Notebook:** All data loading, feature engineering, model training, metric evaluations, and diagnostic visualizations are consolidated into one executable notebook: [`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb).
+To find the best method, we tested **9 different models**, starting from simple rules up to smart machine learning models.
 
 ---
 
-## 📂 Files in this Milestone
+## 📂 Files in this Folder
 
-| File | Type | Description |
-| :--- | :--- | :--- |
-| **[`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb)** | Jupyter Notebook (24 cells) | **The Master Baseline Modeling Notebook.** Self-contained, fully executed with embedded diagnostic figures and benchmark metrics across 9 models. |
-| **`results/metrics_comparison.csv`** | CSV Dataset | Exported benchmark table containing MAE, RMSE, MAPE, $R^2$, and training times for all models. |
-| **`results/baseline_model_diagnostics.png`** | PNG Visualization | High-resolution figure containing: (1) Model MAE comparison, (2) Residual error density, and (3) Diurnal 24-hour error profile across rush hours. |
-
----
-
-## 🏆 Official Benchmark Leaderboard (Held-Out Test Set)
-
-All models were evaluated on the exact same unseen, chronologically held-out test partition:
-
-| Rank | Tier | Model | MAE (sec) ↓ | RMSE (sec) ↓ | MAPE (%) ↓ | $R^2$ Score ↑ | Accuracy Gain vs Naive |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| 🥇 **1** | **Level 3: Ensembles** | **Random Forest Regressor** | **22.80s** | **48.92s** | **31.62%** | **0.7309** | **+55.8%** |
-| 🥈 **2** | **Level 3: Ensembles** | **Hist Gradient Boosting (GBDT)** | **26.24s** | **53.68s** | **39.54%** | **0.6760** | **+49.1%** |
-| 🥉 **3** | **Level 1: Historical** | **Segment Historical Mean** | **31.36s** | **54.50s** | **42.48%** | **0.6659** | **+39.2%** |
-| **4** | **Level 1: Historical** | **Time & Weekend-Stratified Mean** | **31.36s** | **54.50s** | **42.48%** | **0.6659** | **+39.2%** |
-| **5** | **Level 4: Neural** | **Multi-Layer Perceptron (ANN)** | **35.18s** | **74.38s** | **43.95%** | **0.3779** | **+31.8%** |
-| **6** | **Level 2: Linear** | **1D Velocity State-Space Filter** | **39.14s** | **81.90s** | **67.06%** | **0.2456** | **+24.1%** |
-| **7** | **Level 0: Naive** | **Kinematic Physics Model** | **40.07s** | **86.75s** | **68.22%** | **0.1537** | **+22.3%** |
-| **8** | **Level 2: Linear** | **Ridge Regression ($L_2$)** | **49.24s** | **79.34s** | **57.75%** | **0.2921** | **+4.6%** |
-| **9** | **Level 0: Naive** | **Global Training Median** | **51.60s** | **100.99s** | **55.21%** | **-0.1469** | **+0.0%** (Baseline) |
+| File | What It Does |
+| :--- | :--- |
+| **[`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb)** | **The Complete Interactive Notebook:** Contains all code, simple explanations, charts, and results in one place. |
+| **`results/metrics_comparison.csv`** | Clean table of numbers showing how each model performed. |
+| **`results/baseline_model_diagnostics.png`** | 3 visual charts showing the winner, the error spread, and rush-hour performance. |
 
 ---
 
-## 🔬 Key Scientific & Engineering Insights
+## 🏆 Final Scoreboard: Who Won?
 
-### 1. The Value of Domain-Specific Stop Aggregations
-* Using a naive global median results in an unacceptable MAE of **51.6 seconds** ($R^2 < 0$).
-* Moving to a **Segment Historical Mean** immediately reduces prediction error to **31.36 seconds** (a **+39.2% error reduction**), demonstrating that individual road segment characteristics (length, intersection frequency, dedicated lanes) dictate the baseline transit dynamics.
+All 9 models were tested on the **exact same unseen future trips** (held-out test set):
 
-### 2. Superiority of Non-Linear Ensembles
-* The **Random Forest Regressor** (proposed by Priya in our Oct 12 meeting) achieved the top overall score:
-  * **MAE: 22.80s**
-  * **$R^2: 0.7309$** (explaining over 73% of arrival variance)
-  * Represents a **+55.8% accuracy boost** over naive predictions.
-* **Histogram-Based Gradient Boosting (GBDT)** closely followed with **26.24s MAE** while executing training in under **0.5 seconds**, making it the best candidate for live edge deployment in transit digital twins.
+| Rank | Category | Model Name | Average Error (MAE) ↓ | How Accurate? ($R^2$) ↑ | Gain vs Simple Guess |
+| :---: | :--- | :--- | :---: | :---: | :---: |
+| 🥇 **1** | **Advanced Machine Learning** | **Random Forest (Decision Trees)** | **22.8 seconds** | **73.1%** ($0.7309$) | **+55.8% better** |
+| 🥈 **2** | **Advanced Machine Learning** | **Gradient Boosting (GBDT)** | **26.2 seconds** | **67.6%** ($0.6760$) | **+49.1% better** |
+| 🥉 **3** | **Past History** | **Bus Stop Historical Average** | **31.4 seconds** | **66.6%** ($0.6659$) | **+39.2% better** |
+| **4** | **Past History** | **Bus Stop + Time of Day Average** | **31.4 seconds** | **66.6%** ($0.6659$) | **+39.2% better** |
+| **5** | **Advanced Machine Learning** | **Neural Network (ANN)** | **37.9 seconds** | **48.4%** ($0.4837$) | **+26.6% better** |
+| **6** | **Basic Machine Learning** | **Moving Speed Tracker (Kalman)** | **39.1 seconds** | **24.6%** ($0.2456$) | **+24.1% better** |
+| **7** | **Basic Guesses** | **Distance ÷ Speed Formula** | **40.1 seconds** | **15.4%** ($0.1537$) | **+22.3% better** |
+| **8** | **Basic Machine Learning** | **Linear Regression** | **49.2 seconds** | **29.2%** ($0.2921$) | **+4.6% better** |
+| **9** | **Basic Guesses** | **Simple Median Guess** | **51.6 seconds** | **0.0%** ($-0.1469$) | **Baseline Guess** |
 
-### 3. Diurnal Peak-Hour Sensitivity
-* Diagnostic plots in Section 9 reveal that prediction errors spike predictably during the **Evening Rush Hour (17:00–19:30)** due to volatile stop dwell times and mixed traffic interference.
-* This proves that simple linear models cannot capture queue spillover dynamics, motivating our next phase: **Deep Temporal Graph & Transformer architectures**.
+---
+
+## 🔬 What Did We Learn? (In Simple Words)
+
+1. **The Winner is Random Forest:**
+   * It is off by only **22.8 seconds on average** (more than **55% better** than a basic guess).
+   * It successfully combines road distance, stop passenger waiting times, and the hour of the day.
+
+2. **Gradient Boosting is the Fastest Smart Model:**
+   * It takes 2nd place (**26.2 seconds error**), but it trains in **less than half a second**! This makes it ideal for a real-time live transit app.
+
+3. **Past Bus Stop History is Very Helpful:**
+   * Just looking up how long buses took on that specific road in the past cuts the error from **51.6 seconds down to 31.4 seconds** without needing complex algorithms.
+
+4. **Evening Rush Hour is the Hardest (5:00 PM – 7:30 PM):**
+   * During evening rush hour, traffic jams and crowded stations make bus travel times fluctuate wildly.
+   * Simple models struggle here because they cannot see traffic jams further down the road.
+   * **Next Step:** This sets the stage for our next milestone: **Deep Sequence / Transformer models** (Nishant & Priya) to look ahead at network-wide traffic jams!
 
 ---
 
 ## 🚀 How to Run the Notebook
 
-To view or re-run the complete benchmark:
-
-```bash
-# Activate your environment
-source .venv/bin/activate
-
-# Open the notebook in VS Code or JupyterLab
-jupyter lab "Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb"
-```
-
-All 24 cells execute sequentially in ~10 seconds.
+1. Open VS Code or Jupyter.
+2. Open [`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb).
+3. Click **"Run All"** — it executes in ~8 seconds and shows all charts and tables.
