@@ -1,10 +1,10 @@
-Category,Model Name,Average Error (MAE),MAE_num,RMSE (sec),R² Score,Training Time,Improvement (%)
-4. Advanced Machine Learning,Random Forest (Decision Trees),22.8s,22.8,48.92,0.7309,0.53s,55.8
-4. Advanced Machine Learning,Gradient Boosting (GBDT),26.2s,26.24,53.68,0.676,0.86s,49.1
-2. Past History,Bus Stop Historical Average,31.4s,31.36,54.5,0.6659,0.00s,39.2
-2. Past History,Bus Stop + Time of Day Average,31.4s,31.36,54.5,0.6659,0.02s,39.2
-4. Advanced Machine Learning,Neural Network (ANN),37.9s,37.9,67.76,0.4837,4.04s,26.6
-3. Basic Machine Learning,Moving Speed Tracker (Kalman),39.1s,39.14,81.9,0.2456,0.00s,24.1
-1. Basic Guesses,Distance ÷ Speed Formula,40.1s,40.07,86.75,0.1537,0.00s,22.3
-3. Basic Machine Learning,Linear Regression,49.2s,49.24,79.34,0.2921,0.00s,4.6
-1. Basic Guesses,Simple Median Guess,51.6s,51.6,100.99,-0.1469,0.00s,0.0
+Method Type,Approach,Name,Average Error (MAE),MAE_num,RMSE (sec),R² Score,Training Time,Gain vs Guess,Beats Past Avg?
+Trained ML Model,Tree Ensemble,Random Forest (Decision Trees),22.8s,22.8,48.92,0.7309,0.45s,+55.8%,✅ YES
+Trained ML Model,Tree Ensemble,Gradient Boosting (GBDT),26.2s,26.24,53.68,0.676,0.54s,+49.1%,✅ YES
+Reference Baseline (Non-ML),Past Average Lookup,Bus Stop Historical Average,31.4s,31.36,54.5,0.6659,0.00s,+39.2%,—
+Reference Baseline (Non-ML),Past Average Lookup,Bus Stop + Time of Day Average,31.4s,31.36,54.5,0.6659,0.01s,+39.2%,—
+Trained ML Model,Neural Network,Neural Network (ANN),37.9s,37.9,67.76,0.4837,3.95s,+26.6%,❌ NO
+Trained ML Model,State-Space Model,Kalman Filter Speed Tracker,39.1s,39.14,81.9,0.2456,0.00s,+24.1%,❌ NO
+Reference Baseline (Non-ML),Physics Rule,Distance ÷ Speed Formula,40.1s,40.07,86.75,0.1537,0.00s,+22.3%,—
+Trained ML Model,Linear Model,Linear Regression,49.2s,49.24,79.34,0.2921,0.00s,+4.6%,❌ NO
+Reference Baseline (Non-ML),Simple Guess,Overall Median Guess,51.6s,51.6,100.99,-0.1469,0.00s,0.0%,—
