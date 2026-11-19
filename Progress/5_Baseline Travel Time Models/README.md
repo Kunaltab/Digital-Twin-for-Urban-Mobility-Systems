@@ -4,7 +4,6 @@
 
 In this milestone, we predict **how many seconds a bus will take to reach the next stop**.
 
-### ⚠️ What is a Model and What is NOT?
 We clearly separate our experiments into two distinct groups:
 1. **Non-ML Reference Baselines (NOT Models):** Simple rules, guesses, or spreadsheet-style lookups (like calculating the past average). There is no machine learning here. They act as reference benchmarks to answer: *"Is machine learning even better than a simple past average?"*
 2. **Trained Machine Learning Models (The 5 Real Models):** Algorithms that learn patterns from training data (Linear Regression, Kalman Filter, Random Forest, Gradient Boosting, and Neural Network).
