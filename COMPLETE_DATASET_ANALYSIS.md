@@ -69,8 +69,6 @@ The raw dataset spans **1,224 operational days**:
 * **2025:** 2 days
 * **2026:** 2 days
 
-> [!NOTE]
-> **Why downloading `--years 2021` previously threw an error:** The Hugging Face dataset author did not publish 2021 data in this release. All other years (2017 through 2026) are present and compiled.
 
 ---
 
