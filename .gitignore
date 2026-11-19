@@ -27,6 +27,7 @@ ENV/
 # ── Jupyter / IPython ────────────────────────────────────────────────
 .ipynb_checkpoints/
 *.ipynb
+!Code/04_Digital_Twin_Concise_EDA.ipynb
 
 # ── Environment / secrets ────────────────────────────────────────────
 .env
