@@ -258,7 +258,12 @@ class CompleteCuritibaCompiler:
             matched_dates = common_dates
 
         if not matched_dates:
-            raise ValueError("No matching dates found for the specified years.")
+            available_years = sorted(list(set(d.year for d in common_dates)))
+            raise ValueError(
+                f"No matching dates found for specified years: {self.target_years}.\n"
+                f"Available years in this dataset are: {available_years}\n"
+                f"Note: Years 2021 and 2023 were not collected in the Curitiba open data release."
+            )
 
         if self.max_dates:
             matched_dates = matched_dates[: self.max_dates]
@@ -543,17 +548,31 @@ def parse_args():
 if __name__ == "__main__":
     args = parse_args()
 
-    # Parse years
-    if "all" in [str(y).lower() for y in args.years]:
+    # Parse years (supports both space-separated and comma-separated)
+    raw_years = []
+    for item in args.years:
+        for sub in str(item).split(","):
+            sub = sub.strip()
+            if sub:
+                raw_years.append(sub)
+
+    if "all" in [y.lower() for y in raw_years]:
         target_years = "all"
     else:
-        target_years = [int(y) for y in args.years]
+        target_years = [int(y) for y in raw_years]
 
-    # Parse lines
-    if "all" in [str(l).lower() for l in args.lines]:
+    # Parse lines (supports both space-separated and comma-separated)
+    raw_lines = []
+    for item in args.lines:
+        for sub in str(item).split(","):
+            sub = sub.strip()
+            if sub:
+                raw_lines.append(sub)
+
+    if "all" in [l.lower() for l in raw_lines]:
         target_lines = "all"
     else:
-        target_lines = args.lines
+        target_lines = raw_lines
 
     compiler = CompleteCuritibaCompiler(
         target_years=target_years,
