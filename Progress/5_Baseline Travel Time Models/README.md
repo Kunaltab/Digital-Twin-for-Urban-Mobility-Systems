@@ -39,7 +39,7 @@ All approaches were evaluated on the **exact same unseen future trips** (held-ou
 
 ---
 
-## 🔬 Key Takeaways (In Plain English)
+## 🔬 Key Takeaways :
 
 1. **Only 2 Machine Learning Models Actually Beat Past History:**
    * **Random Forest (Winner):** Off by only **22.8 seconds** (beats past stop average by **+27.4%**).
