@@ -1,64 +1,72 @@
 # 🚍 Curitiba Transit Dataset: Complete Analysis Guide
 
-> **Quick Summary:** This document provides a complete, easy-to-understand analysis of both our **Raw Hugging Face Dataset** and our **Compiled Feature-Engineered Dataset**. It is designed so that anyone joining the project can understand the data structure immediately.
+> **Quick Summary:** This guide explains both the **Raw Hugging Face Dataset** (3 subfolders) and our **Master Compiled Feature Dataset** in simple, clear terms for all team members.
 
 ---
 
-## 1. Quick File Map & Dataset Locations
+## 1. Quick File Map & Locations
 
 | Dataset Stage | Folder / File Location | Size on Disk | Records / Files | Description |
 | :--- | :--- | :---: | :---: | :--- |
-| **Raw Hugging Face Data** | [`Datasets/CuritibaResearch_Bus-linear-interpolation/`](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Datasets/CuritibaResearch_Bus-linear-interpolation) | **4.97 GB** | 3,830 files (1,224 days) | Original 3-table transit download from Hugging Face |
+| **Raw Hugging Face Data** | [`Datasets/CuritibaResearch_Bus-linear-interpolation/`](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Datasets/CuritibaResearch_Bus-linear-interpolation) | **4.97 GB** | 3,830 files (1,224 days) | The 3 original subfolders downloaded directly from Hugging Face |
 | **Master Compiled Dataset** | [`Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet`](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet) | **14.68 GB** | 525,599,854 rows (38 cols) | Single unified master Parquet file with all engineered features |
 
 ---
 
-## 2. Understanding the Raw Hugging Face Dataset
+## 2. The 3 Raw Subfolders (Hugging Face Download)
 
-The raw dataset downloaded from Hugging Face is stored under `Datasets/CuritibaResearch_Bus-linear-interpolation/`.  
-It is split into **three separate tables** organized by date (`YYYY/Month/DD-Month-YYYY/part-*.parquet`):
+The raw dataset downloaded from Hugging Face contains **3 distinct subfolders**, partitioned by date (`YYYY/Month/DD-Month-YYYY/part-*.parquet`):
 
 ```
 Datasets/CuritibaResearch_Bus-linear-interpolation/
-├── 📁 bus_tracking/       (1,224 daily files) ──► Raw bus GPS pings when arriving at stops
-├── 📁 bus_itineraries/    (1,303 daily files) ──► Physical stop locations, coordinates (lat/lon), and distance
-└── 📁 bus_lines/          (1,303 daily files) ──► Line metadata, service categories (Expresso, Feeder), and bus colors
+├── 📁 bus_tracking/       (7 columns  | 1,224 daily files) ──► Dynamic GPS pings when buses visit stops
+├── 📁 bus_lines/          (5 columns  | 1,303 daily files) ──► Line metadata, service categories, and bus colors
+└── 📁 bus_itineraries/    (15 columns | 1,303 daily files) ──► Stop locations, coordinates (lat/lon), and distance
 ```
 
-### Table 1: `bus_tracking` (Dynamic Bus Movements)
-Records each time a bus visits a stop:
-* `vehicle`: Bus fleet ID (e.g., `BB609`).
-* `line_code`: Route number (e.g., `020`).
-* `itinerary_id`: Route variant code (e.g., `2703`).
-* `event_timestamp`: Exact timestamp the bus hit the stop (e.g., `2022-03-02 10:21:47`).
-* `id`: Stop identifier.
-* `seq`: Stop sequence index along the route ($1, 2, 3 \dots$).
-* `generated`: **Boolean flag** created by the Hugging Face dataset author:
-  * `False`: A real, raw GPS ping directly from the bus hardware.
-  * `True`: A **linearly interpolated** point inserted when the bus temporarily lost GPS signal.
+Across all 3 subfolders, there are **22 unique raw columns**:
 
-### Table 2: `bus_itineraries` (GIS Road Geometry & Stops)
-Contains the physical road network and bus stop coordinates:
-* `line_code`, `itinerary_id`: Route codes.
-* `id`, `next_stop_id`: ID of the current stop and the next stop.
-* `name`: Human-readable name of the stop (e.g., `Praça Rui Barbosa`).
-* `latitude`, `longitude`: Exact GPS coordinates of the stop.
-* `line_way`: Route direction (`IDA` = Outbound, `VOLTA` = Inbound).
-* `type`: Station type (`Estação Tubo` raised glass tube station vs curbside).
-* `next_stop_delta_s`: **Physical road distance in meters** to the next stop!
-* `max_seq`: Total number of stops on this itinerary.
+### Subfolder 1: `bus_tracking` (7 Raw Columns)
+*Records every time a bus visits a stop:*
+1. `vehicle`: Bus registration plate / fleet ID (e.g. `BB609`).
+2. `line_code`: Route number (e.g. `020`).
+3. `itinerary_id`: Route variant code (e.g. `2703`).
+4. `event_timestamp`: Exact timestamp the bus hit the stop (`2022-03-02 10:21:47`).
+5. `id`: Stop identifier.
+6. `seq`: Stop sequence index along the route ($1, 2, 3 \dots$).
+7. `generated`: Boolean flag created by the dataset author:
+   * `False` = Real, raw GPS ping directly from the bus hardware.
+   * `True` = **Linearly interpolated** point inserted when the bus temporarily lost GPS signal.
 
-### Table 3: `bus_lines` (Operational Line Metadata)
-Contains service types and vehicle liveries:
-* `line_code`: Route code (e.g., `512`).
-* `line_name`: Route name (e.g., `ITAMARATI`).
-* `service_category`: Service tier (`ALIMENTADOR`, `EXPRESSO`, `TRONCAL`, `INTERBAIRROS`).
-* `color`: Livery color (`LARANJA`, `VERMELHA`, `AMARELA`, `VERDE`, `PRATA`).
-* `card_only`: `S` (Cashless / card-only) or `N` (Accepts cash).
+### Subfolder 2: `bus_lines` (5 Raw Columns)
+*Contains route metadata and vehicle types (already in the raw data!):*
+1. `line_code`: Route code (e.g. `512`, `020`).
+2. `line_name`: Official name of the route (e.g. `ITAMARATI`).
+3. `service_category`: Service tier (`ALIMENTADOR`, `EXPRESSO`, `TRONCAL`, `INTERBAIRROS`).
+4. `color`: Bus livery color (`LARANJA`, `VERMELHA`, `AMARELA`, `VERDE`, `PRATA`).
+5. `card_only`: Payment mode (`S` = Cashless card-only, `N` = Accepts cash).
+
+### Subfolder 3: `bus_itineraries` (15 Raw Columns)
+*Contains the physical road network and stop topology:*
+1. `line_code`: Route code.
+2. `itinerary_id`: Route variant ID.
+3. `id`: Departure stop ID.
+4. `next_stop_id`: Arrival stop ID.
+5. `name`: Human-readable name of the stop (e.g. `Praça Rui Barbosa`).
+6. `latitude`: GPS latitude of the stop.
+7. `longitude`: GPS longitude of the stop.
+8. `number`: Street door/number location.
+9. `line_way`: Route direction (`IDA` = Outbound, `VOLTA` = Inbound).
+10. `type`: Station type (`Estação Tubo` raised glass tube station vs curbside).
+11. `seq`: Stop position along the route.
+12. `next_stop_latitude`: GPS latitude of next stop.
+13. `next_stop_longitude`: GPS longitude of next stop.
+14. `next_stop_delta_s`: **Physical road distance in meters** to the next stop!
+15. `max_seq`: Total number of stops on this itinerary route.
 
 ---
 
-### Raw Data Year Breakdown (Why 2021 Was Missing)
+### Raw Data Years Breakdown (Why 2021 Was Missing)
 The raw dataset spans **1,224 operational days**:
 * **2017:** 315 days
 * **2018:** 341 days
@@ -69,119 +77,133 @@ The raw dataset spans **1,224 operational days**:
 * **2025:** 2 days
 * **2026:** 2 days
 
+> [!NOTE]
+> **Why downloading `--years 2021` previously threw an error:** The Hugging Face dataset author did not publish 2021 data in this release. All other years (2017 through 2026) are present and compiled.
 
 ---
 
-## 3. Raw Features vs. Features We Developed
+## 3. Raw Features vs. Features We Developed (In Our 38-Column Master Dataset)
 
-To train Digital Twin AI models, we took the 3 raw tables and merged them into a single file while engineering **27 brand-new features**:
+When we compiled the 3 raw subfolders into our single master Parquet file (`curitiba_complete_features.parquet`), we ended up with **38 total features**:
+* **18 features come directly from the Raw tables** (joined together).
+* **20 features were Developed / Engineered by US** across Milestones 1 to 4.
 
 ```
-┌──────────────────────────────────────┐       ┌──────────────────────────────────────┐
-│       1. Raw Features (11)           │       │    2. Features We Developed (27)     │
-│  What came directly from Curitiba    │  ───► │  What WE calculated and engineered   │
-│  GPS pings and bus line schedules    │       │  across Milestones 1, 2, 3, and 4    │
-└──────────────────────────────────────┘       └──────────────────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│           Master Compiled Dataset (38 Features)        │
+├───────────────────────────┬────────────────────────────┤
+│   18 Raw Inherited (47%)  │  20 Developed / Built (53%)│
+│   From the 3 raw tables   │  Engineered by our team    │
+└───────────────────────────┴────────────────────────────┘
 ```
 
-### A. Raw Features (11 Columns)
-Directly inherited from the raw files:
-1. `vehicle` (Fleet ID)
-2. `line_code` (Route number)
-3. `line_name` (Route name)
-4. `itinerary_id` (Route variant)
-5. `from_stop_id` (Departure stop ID)
-6. `to_stop_id` (Arrival stop ID)
-7. `from_stop_seq` (Departure stop order index)
-8. `to_stop_seq` (Arrival stop order index)
-9. `from_stop_name` (Departure stop name)
-10. `to_stop_name` (Arrival stop name)
-11. `departure_time` & `arrival_time` (Raw timestamps)
+### A. The 18 Raw Features Inherited from the 3 Tables
 
-### B. Developed Features (27 Columns)
-Engineered by our team across project milestones:
-* **Milestone 1 (Physics & Dwell):**
-  * `dwell_time_sec`: Passenger boarding dwell time calibrated by bus type.
-  * `net_moving_sec`: Pure transit time excluding stop dwell.
-  * `speed_kmh`: Commercial speed along the segment.
-* **Milestone 2 (Spatial Links & Time Discretization):**
-  * `segment_id`: Unique identifier for each road link (`from_stop` $\to$ `to_stop`).
-  * `distance_m`: Physical road segment distance in meters.
-  * `direction`: Outbound vs Inbound direction (`IDA`/`VOLTA`).
-  * `time_bin_5min`: 288 daily 5-minute time slots ($0 \dots 287$).
-  * `time_slot`: Named daily period (`MORNING_PEAK`, `EVENING_PEAK`, `MIDDAY`).
-  * `hour`, `minute`: Clock time of departure.
-  * `is_peak_hour`: Binary rush hour flag (1 during 7–9 AM and 5–7:30 PM).
-  * `peak_period`: Category label (`AM_PEAK`, `PM_PEAK`, `OFF_PEAK`).
-* **Milestone 3 (Longitudinal Trips):**
-  * `trip_id`: Unified journey ID connecting consecutive stops driven by a vehicle.
-* **Milestone 4 (Operational Baselines & Data Quality):**
-  * `service_category`: Extracted service tier (Feeder, BRT Express, etc.).
-  * `bus_color`: Vehicle livery color.
-  * `card_only`: Payment mode flag.
-  * `service_date`: Date string (`YYYY-MM-DD`).
-  * `month`, `year`: Calendar partition values.
-  * `day_of_week`, `day_index`: Monday through Sunday.
-  * `is_weekend`: Binary flag (1 for Saturday/Sunday, 0 for weekdays).
-  * `segment_hist_mean_sec`: Long-term historical average travel time for this specific road link.
-  * `congestion_index`: Real-time traffic congestion ratio ($\text{actual} \div \text{historical baseline}$).
-  * `is_interpolated`: Data quality flag (1 if linear interpolation was used, 0 if raw GPS).
+| # | Feature Name in Master File | Origin in Raw Subfolders | What It Means |
+| :-: | :--- | :--- | :--- |
+| **1** | `vehicle` | `bus_tracking.vehicle` | Bus registration code / fleet ID |
+| **2** | `line_code` | `bus_tracking.line_code` | Bus route number |
+| **3** | `itinerary_id` | `bus_tracking.itinerary_id` | Route variant code |
+| **4** | `departure_time` | `bus_tracking.event_timestamp` (at stop 1) | Departure timestamp |
+| **5** | `arrival_time` | `bus_tracking.event_timestamp` (at stop 2) | Arrival timestamp |
+| **6** | `from_stop_id` | `bus_tracking.id` / `bus_itineraries.id` | ID of departure stop |
+| **7** | `from_stop_seq` | `bus_tracking.seq` / `bus_itineraries.seq` | Stop position order number |
+| **8** | `is_interpolated` | `bus_tracking.generated` (bool $\to$ 0/1) | Quality flag: 1 if interpolated, 0 if raw GPS |
+| **9** | `line_name` | `bus_lines.line_name` | Route name in Portuguese |
+| **10**| `service_category` | `bus_lines.service_category` | Service tier (Alimentador, Expresso, etc.) |
+| **11**| `bus_color` | `bus_lines.color` | Livery color (Orange, Red, Green, etc.) |
+| **12**| `card_only` | `bus_lines.card_only` | Cashless card-only indicator |
+| **13**| `to_stop_id` | `bus_itineraries.next_stop_id` | ID of next stop |
+| **14**| `to_stop_seq` | `bus_itineraries.seq + 1` | Position of next stop |
+| **15**| `from_stop_name` | `bus_itineraries.name` (at departure) | Name of departure stop |
+| **16**| `to_stop_name` | `bus_itineraries.name` (at arrival) | Name of arrival stop |
+| **17**| `direction` | `bus_itineraries.line_way` | `IDA` (Outbound) or `VOLTA` (Inbound) |
+| **18**| `distance_m` | `bus_itineraries.next_stop_delta_s` | Road distance between stops in meters |
+
+---
+
+### B. The 20 Features We Developed (Engineered by Us)
+
+| # | Feature Name | Milestone | Why We Built It & What It Means |
+| :-: | :--- | :---: | :--- |
+| **1** | **`travel_time_sec`** | Core Target | **THE PREDICTION TARGET:** Arrival time minus departure time in seconds. |
+| **2** | `trip_id` | Milestone 3 | Groups consecutive stop rows into whole continuous bus journeys across the day. |
+| **3** | `segment_id` | Milestone 2 | Unique code for each road link (`from_stop_id` $\to$ `to_stop_id`). |
+| **4** | `dwell_time_sec` | Milestone 1 | Boarding dwell physics calibrated by station type (tube station vs curbside). |
+| **5** | `net_moving_sec` | Milestone 1 | Pure moving time excluding passenger boarding dwell (*target-derived*). |
+| **6** | `speed_kmh` | Milestone 1 | Vehicle operating speed on this link in km/h (*target-derived*). |
+| **7** | `service_date` | Milestone 4 | Calendar date string (`YYYY-MM-DD`). |
+| **8** | `hour` | Milestone 2 | Hour of departure ($0 \dots 23$). |
+| **9** | `minute` | Milestone 2 | Minute of departure ($0 \dots 59$). |
+| **10**| `time_bin_5min` | Milestone 2 | 288 daily 5-minute time slots ($0 \dots 287$). |
+| **11**| `time_slot` | Milestone 2 | Readable time period (`MORNING_PEAK`, `MIDDAY`, `NIGHT`, etc.). |
+| **12**| `day_of_week` | Milestone 4 | Day of week name (`Monday`, `Tuesday`, etc.). |
+| **13**| `day_index` | Milestone 4 | Day index ($0 = \text{Monday}, 6 = \text{Sunday}$). |
+| **14**| `month` | Milestone 4 | Calendar month ($1 \dots 12$). |
+| **15**| `year` | Milestone 4 | Operational year ($2017 \dots 2026$). |
+| **16**| `is_weekend` | Milestone 4 | Binary flag: 1 for Saturday/Sunday, 0 for weekdays. |
+| **17**| `is_peak_hour` | Milestone 2 | Binary flag: 1 during morning (7-9 AM) and evening (5-7:30 PM) rush hours. |
+| **18**| `peak_period` | Milestone 2 | Rush hour categorical label (`AM_PEAK`, `PM_PEAK`, `OFF_PEAK`). |
+| **19**| `segment_hist_mean_sec`| Milestone 4 | Historical average travel time for this specific road segment. |
+| **20**| `congestion_index` | Milestone 2 | Ratio of observed time vs historical baseline (*target-derived*). |
 
 ---
 
 ## 4. Numerical vs. Categorical Features
 
-For machine learning and deep learning pipelines, here is the complete 38-column catalog split by data type:
+For anyone building machine learning or deep learning models, here is the exact separation of all **38 columns**:
 
 ### 🔢 Numerical Features (18 Columns)
 *Features you can perform mathematical calculations on (time, distance, counts, flags):*
 
-| Column Name | Unit / Range | What It Represents |
-| :--- | :---: | :--- |
-| **`travel_time_sec`** | **Seconds ($5 - 600\text{s}$)** | **TARGET VARIABLE:** Duration taken to travel between stops |
-| `distance_m` | Meters ($10 - 13,000\text{m}$) | Road distance between the two stops |
-| `dwell_time_sec` | Seconds ($0 - 22\text{s}$) | Passenger boarding time at the stop |
-| `net_moving_sec` | Seconds | Travel time minus dwell time (*target-derived*) |
-| `speed_kmh` | km/h | Average vehicle speed on this link (*target-derived*) |
-| `segment_hist_mean_sec` | Seconds | Historical average time for this link in the past |
-| `congestion_index` | Ratio (e.g. $1.0 = \text{normal}$) | Ratio of current travel time vs past history (*target-derived*) |
-| `from_stop_seq` | $1, 2, 3 \dots$ | Sequence number of the departure stop |
-| `to_stop_seq` | $2, 3, 4 \dots$ | Sequence number of the arrival stop |
-| `hour` | $0 \dots 23$ | Hour of departure |
-| `minute` | $0 \dots 59$ | Minute of departure |
-| `time_bin_5min` | $0 \dots 287$ | 5-minute slot index of the day |
-| `day_index` | $0 \dots 6$ | Day index ($0 = \text{Monday}, 6 = \text{Sunday}$) |
-| `month` | $1 \dots 12$ | Calendar month |
-| `year` | $2017 \dots 2026$ | Operational year |
-| `is_weekend` | $0 \text{ or } 1$ | 1 for Saturday & Sunday, 0 for weekdays |
-| `is_peak_hour` | $0 \text{ or } 1$ | 1 during rush hour (7-9 AM, 5-7:30 PM), 0 otherwise |
-| `is_interpolated` | $0 \text{ or } 1$ | 1 if GPS was linearly interpolated, 0 if raw GPS |
+| Column Name | Unit / Range | Origin | What It Represents |
+| :--- | :---: | :---: | :--- |
+| **`travel_time_sec`** | **Seconds ($5 - 600\text{s}$)** | **Developed** | **TARGET VARIABLE:** Duration taken to travel between stops |
+| `distance_m` | Meters ($10 - 13,000\text{m}$) | Raw | Road distance between the two stops |
+| `dwell_time_sec` | Seconds ($0 - 22\text{s}$) | Developed | Passenger boarding time at the stop |
+| `net_moving_sec` | Seconds | Developed | Travel time minus dwell time (*target-derived*) |
+| `speed_kmh` | km/h | Developed | Average vehicle speed on this link (*target-derived*) |
+| `segment_hist_mean_sec` | Seconds | Developed | Historical average time for this link in the past |
+| `congestion_index` | Ratio (e.g. $1.0 = \text{normal}$) | Developed | Ratio of current travel time vs past history (*target-derived*) |
+| `from_stop_seq` | $1, 2, 3 \dots$ | Raw | Sequence number of the departure stop |
+| `to_stop_seq` | $2, 3, 4 \dots$ | Raw | Sequence number of the arrival stop |
+| `hour` | $0 \dots 23$ | Developed | Hour of departure |
+| `minute` | $0 \dots 59$ | Developed | Minute of departure |
+| `time_bin_5min` | $0 \dots 287$ | Developed | 5-minute slot index of the day |
+| `day_index` | $0 \dots 6$ | Developed | Day index ($0 = \text{Monday}, 6 = \text{Sunday}$) |
+| `month` | $1 \dots 12$ | Developed | Calendar month |
+| `year` | $2017 \dots 2026$ | Developed | Operational year |
+| `is_weekend` | $0 \text{ or } 1$ | Developed | 1 for Saturday & Sunday, 0 for weekdays |
+| `is_peak_hour` | $0 \text{ or } 1$ | Developed | 1 during rush hour (7-9 AM, 5-7:30 PM), 0 otherwise |
+| `is_interpolated` | $0 \text{ or } 1$ | Raw | 1 if GPS was linearly interpolated, 0 if raw GPS |
+
+---
 
 ### 🏷️ Categorical Features (20 Columns)
-*Labels, IDs, names, and text that need encoding (embeddings or label encoding):*
+*Labels, IDs, names, and text that need encoding (e.g., embeddings or label encoding):*
 
-| Column Name | Example Value | What It Represents |
-| :--- | :--- | :--- |
-| `trip_id` | `TRIP_2017_0000001` | Unique ID for each complete bus trip |
-| `service_date` | `2017-01-26` | Date of the bus operation |
-| `vehicle` | `BA002`, `AL301` | Bus vehicle registration plate / fleet ID |
-| `line_code` | `342`, `203`, `500` | Route number |
-| `line_name` | `BAIRRO ALTO / BOA VISTA` | Route name in Portuguese |
-| `itinerary_id` | `1024-1` | Specific path variant of the route |
-| `service_category`| `ALIMENTADOR`, `EXPRESSO` | Bus service tier (Feeder, BRT Express, etc.) |
-| `bus_color` | `LARANJA`, `VERMELHA` | Bus color (indicates service type) |
-| `card_only` | `True`, `False` | Whether cash is accepted or card-only |
-| `direction` | `IDA`, `VOLTA` | Direction of route (Outbound vs Inbound) |
-| `segment_id` | `1024_1025` | Unique code for the road link connecting 2 stops |
-| `from_stop_id` | `25001` | Unique ID of departure stop |
-| `to_stop_id` | `25002` | Unique ID of arrival stop |
-| `from_stop_name` | `Terminal Bairro Alto` | Name of departure stop |
-| `to_stop_name` | `Rua Alberico Flores` | Name of arrival stop |
-| `departure_time` | `2017-01-26 10:18:51` | Departure timestamp |
-| `arrival_time` | `2017-01-26 10:19:18` | Arrival timestamp |
-| `time_slot` | `MORNING_PEAK`, `MIDDAY` | Readable time of day period |
-| `day_of_week` | `Monday`, `Tuesday` | Day of week name |
-| `peak_period` | `AM_PEAK`, `PM_PEAK`, `OFF_PEAK` | Specific rush hour category |
+| Column Name | Example Value | Origin | What It Represents |
+| :--- | :--- | :---: | :--- |
+| `trip_id` | `TRIP_2017_0000001` | Developed | Unique ID for each complete bus trip |
+| `service_date` | `2017-01-26` | Developed | Date of the bus operation |
+| `vehicle` | `BA002`, `BB609` | Raw | Bus vehicle registration plate / fleet ID |
+| `line_code` | `342`, `203`, `500` | Raw | Route number |
+| `line_name` | `BAIRRO ALTO / BOA VISTA` | Raw | Route name in Portuguese |
+| `itinerary_id` | `1024-1` | Raw | Specific path variant of the route |
+| `service_category`| `ALIMENTADOR`, `EXPRESSO` | Raw | Bus service tier (Feeder, BRT Express, etc.) |
+| `bus_color` | `LARANJA`, `VERMELHA` | Raw | Bus color (indicates service type) |
+| `card_only` | `True`, `False` | Raw | Whether cash is accepted or card-only |
+| `direction` | `IDA`, `VOLTA` | Raw | Direction of route (Outbound vs Inbound) |
+| `segment_id` | `1024_1025` | Developed | Unique code for the road link connecting 2 stops |
+| `from_stop_id` | `25001` | Raw | Unique ID of departure stop |
+| `to_stop_id` | `25002` | Raw | Unique ID of arrival stop |
+| `from_stop_name` | `Terminal Bairro Alto` | Raw | Name of departure stop |
+| `to_stop_name` | `Rua Alberico Flores` | Raw | Name of arrival stop |
+| `departure_time` | `2017-01-26 10:18:51` | Raw | Departure timestamp |
+| `arrival_time` | `2017-01-26 10:19:18` | Raw | Arrival timestamp |
+| `time_slot` | `MORNING_PEAK`, `MIDDAY` | Developed | Readable time of day period |
+| `day_of_week` | `Monday`, `Tuesday` | Developed | Day of week name |
+| `peak_period` | `AM_PEAK`, `PM_PEAK`, `OFF_PEAK` | Developed | Specific rush hour category |
 
 ---
 
@@ -197,7 +219,7 @@ For machine learning and deep learning pipelines, here is the complete 38-column
 3. **How Fast Do Buses Move?**
    * **Median Speed:** **21.5 km/h** in mixed traffic.
    * Red Express BRT buses reach **40 to 55 km/h** on dedicated central busways.
-4. **Fleet Composition by Color:**
+4. **Fleet Composition by Color (from `bus_lines`):**
    * 🟧 **Orange (Alimentador - 35.7%):** Outer suburban feeders.
    * 🟩 **Green (Interbairros - 21.1%):** Circular routes between neighborhoods.
    * 🟨 **Yellow (Convencional - 19.8%):** Radial buses into downtown.
