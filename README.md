@@ -32,15 +32,23 @@ Standard transit apps usually predict bus arrival times using simple distance an
 │   │   └── full_segment_features_sample.csv   # 100-row preview in CSV
 │   │
 │   └── 4_Complete Dataset Preparation/     # Milestone 4.10: Year 2020 complete dataset (15.15M samples)
-│       ├── build_date_aware_dataset.py     # Production pipeline script (1,042 lines)
+│       ├── build_2020_complete_dataset.py  # Production pipeline script (1,042 lines)
 │       ├── date_aware_segment_features_5min.parquet # Multi-line test dataset (617k runs, ~13.1 MB)
 │       ├── date_aware_segment_features_sample.csv   # 100-row preview in CSV
 │       └── README.md                       # Complete pipeline & schema documentation
 │
-├── Code/                         # Dataset preparation scripts
+├── Code/                         # Dataset preparation and compilation scripts
+│   ├── Complete_Compiled_Curitibia Bus Data.py # Master pipeline: compiles all years/lines into a single Parquet file (38 features)
+│   ├── 01_Raw_Dataset – Curitiba...py # Organizes raw data from Hugging Face preserving date partitions
+│   ├── 02_Clean_Sample_Dataset.py     # Audits data quality and correlates delta_s with Haversine distance
+│   ├── Raw_Dataset – Delhi Bus...py   # Ad-hoc GTFS-RT ingestion for Delhi
+│   ├── 03_EDA on Sample Data.ipynb    # In-depth 62-cell Exploratory Data Analysis
+│   └── Digital_Twin_Concise_EDA.ipynb # Executive 25-cell EDA summary
 ├── Datasets/                     # Local data folder (git-ignored)
-│   ├── CuritibaResearch_Bus-linear-interpolation/ # Raw 3,830 partitioned Parquet files (~5.1 GB)
-│   ├── Processed/2020_Baseline/  # Master 2020 dataset (15,154,816 rows, ~97.9 MB)
+│   ├── CuritibaResearch_Bus-linear-interpolation/ # Raw 3,830 partitioned Parquet files (~5.1 GB across 2017–2026)
+│   ├── Processed/
+│   │   ├── Complete_Curitiba_Compiled/ # Master compiled single Parquet dataset (38 features)
+│   │   └── 2020_Baseline/              # Master 2020 dataset (15,154,816 rows, ~97.9 MB)
 │   └── Delhi Bus Transit Data/   # Local test ingestion folder
 ├── Minutes of Meeting/           # Team meeting notes from each week
 ├── Resources/                    # Research papers, preliminary reports, and Notion exports
@@ -73,15 +81,41 @@ python "Progress/2_Segment Travel Times & Features – Oct 2026/extract_segment_
 ```
 This processes the route into stop-to-stop segments and creates `segment_features_5min.parquet` for model training.
 
+### 4. Build Date-Aware 2020 Baseline Dataset (Milestone 4)
+```bash
+python "Progress/4_Complete Dataset Preparation/build_2020_complete_dataset.py"
+```
+Extracts all 2020 operational days across core BRT lines, generating `2020_complete_segment_features.parquet` (15.15M samples, 97.9 MB).
+
+### 5. Compile Master Single Parquet Dataset (All Years & Lines)
+```bash
+python "Code/Complete_Compiled_Curitibia Bus Data.py"
+```
+Compiles raw Curitiba data across all years (2017–2026) and lines into a single, unified Parquet file (`curitiba_complete_features.parquet`) with all 38 engineered features, streaming directly via `pyarrow.parquet.ParquetWriter` for flat memory usage.
+
 ---
 
 ## Datasets
 
-1. **Curitiba BRT (Brazil) — Main Dataset:**
-   * This is our primary dataset for modeling.
-   * Full data is ~5.1 GB and stored locally in `Datasets/` (git-ignored).
-   * A small sample is included in `Progress/1_Dwell Time MWE & Prototype – 01 Oct 2026/data/` so anyone can test the code immediately without downloading the full files.
+1. **Curitiba BRT (Brazil) — Main Transit Corpus:**
+   * **Raw Partitions:** ~5.1 GB (3,830 Parquet files across 2017–2026) organized by `bus_itineraries/`, `bus_tracking/`, and `bus_lines/` in `Datasets/CuritibaResearch_Bus-linear-interpolation/`.
+   * **2020 Baseline Dataset (Milestone 4):**
+     * File: `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` (15,154,816 rows, ~97.9 MB).
+     * Script: [`Progress/4_Complete Dataset Preparation/build_2020_complete_dataset.py`](Progress/4_Complete%20Dataset%20Preparation/build_2020_complete_dataset.py)
+   * **Master Compiled Single Parquet Dataset (Complete Corpus):**
+     * File: `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet`
+     * Preview: `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features_sample.csv` (1,000 rows)
+     * Script: [`Code/Complete_Compiled_Curitibia Bus Data.py`](Code/Complete_Compiled_Curitibia%20Bus%20Data.py)
+     * Contains all **38 engineered features** combining dwell times (M1), segment speeds & congestion (M2), vehicle trips (M3), and date-aware transit metadata (M4) with zero artificial line or year filters.
+   * **Quick Loading in Python:**
+     ```python
+     import pandas as pd
+     # Load master compiled dataset
+     df = pd.read_parquet("Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet")
+     print(f"Loaded {len(df):,} records with {df.shape[1]} features.")
+     ```
 
 2. **Delhi Bus Transit Data (India):**
-   * We plan to test model generalization on Indian bus data in later stages.
-   * Rather than storing streaming data here, live collection is automated in a separate repository using GitHub Actions and cron jobs: [Delhi-Bus-Data-Automation](https://github.com/vishall211/Delhi-Bus-Data-Automation).
+   * Generalization testing corpus for Delhi DIMTS/DTC transit operations.
+   * Ingestion script: [`Code/Raw_Dataset – Delhi Bus Data_RealTime.py`](Code/Raw_Dataset%20%E2%80%93%20Delhi%20Bus%20Data_RealTime.py).
+   * Live streaming collection is automated in a dedicated repository using GitHub Actions and cron jobs: [Delhi-Bus-Data-Automation](https://github.com/vishall211/Delhi-Bus-Data-Automation).

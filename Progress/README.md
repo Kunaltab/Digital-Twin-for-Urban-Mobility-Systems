@@ -27,7 +27,7 @@ Progress/
 │   └── full_segment_features_sample.csv               ← 100-row preview
 │
 ├── 4_Complete Dataset Preparation/                    ← [Done] Milestone 4.10: Year 2020 production dataset (15.15M samples)
-│   ├── build_date_aware_dataset.py                    ← Production pipeline script (1,042 lines)
+│   ├── build_2020_complete_dataset.py                 ← Production pipeline script (1,042 lines)
 │   ├── date_aware_segment_features_5min.parquet       ← Initial multi-line dataset (617k runs, ~13.1 MB)
 │   ├── date_aware_segment_features_sample.csv         ← 100-row preview
 │   └── README.md                                      ← Pipeline & schema documentation
@@ -65,10 +65,15 @@ Progress/
 ### 4. Date-Aware Complete Dataset Preparation — Milestone 4.10 (Nov 2026)
 * **Goal:** Ingest the reorganized date-partitioned Curitiba dataset, pairing daily tracking with identical-date route layouts and operational metadata (`bus_lines`).
 * **Key Enhancements:** Eliminates route drift across 2017–2026, normalizes diacritics, computes Haversine inter-stop distance, extracts 5-minute bins, and stratifies by weekday/weekend.
-* **Master Output:** `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` (**15,154,816 segment traversal records**, **97.9 MB**) covering complete year 2020 for lines 020 and 021.
+* **Production Pipeline Script:** [`Progress/4_Complete Dataset Preparation/build_2020_complete_dataset.py`](4_Complete%20Dataset%20Preparation/build_2020_complete_dataset.py) (renamed from `build_date_aware_dataset.py`).
+* **2020 Baseline Deliverable:** `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` (**15,154,816 segment traversal records**, **97.9 MB**) covering complete year 2020 for lines 020 and 021.
 * **Test Batch Deliverable:** `date_aware_segment_features_5min.parquet` (617,335 runs, ~13.1 MB).
+* **Master All-Years Compilation Pipeline:**
+  * Script: [`Code/Complete_Compiled_Curitibia Bus Data.py`](../Code/Complete_Compiled_Curitibia%20Bus%20Data.py)
+  * Output: `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet`
+  * Features: Comprehensive **38-column schema** uniting Milestones 1, 2, 3, and 4 (including category dwell priors, net moving times, segment traffic baselines, congestion index, temporal 5-min bins, and GPS interpolation flags) across all dates (2017–2026) and all routes without artificial constraints.
 
 ---
 
 ### 5. Baseline Travel Time Models (Planned)
-* **Goal:** Train and compare baseline models (Historical Average, Kalman Filter, Lasso, Random Forest, ANN) using the clean date-aware production dataset generated in Milestone 4.
+* **Goal:** Train and compare baseline models (Historical Average, Kalman Filter, Lasso, Random Forest, ANN, and Deep Learning architectures) using the clean date-aware production datasets (`2020_complete_segment_features.parquet` and `curitiba_complete_features.parquet`).

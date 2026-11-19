@@ -479,6 +479,12 @@ def build_2020_dataset():
         / "Datasets"
         / "CuritibaResearch_Bus-linear-interpolation"
     )
+    if not dataset_dir.exists():
+        dataset_dir = (
+            project_root
+            / "Datasets"
+            / "Curitibaresearch_Bus-linear-interpolation"
+        )
 
     if not dataset_dir.exists():
 
