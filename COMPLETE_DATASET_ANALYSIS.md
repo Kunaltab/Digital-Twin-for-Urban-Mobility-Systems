@@ -1,192 +1,182 @@
-# 📊 Complete Dataset Analysis: Curitiba Transit System
+# 🚍 Curitiba Transit Dataset: Complete Analysis Guide
 
-### Digital Twin for Urban Mobility Systems
-**Master Dataset File:** `curitiba_complete_features.parquet`  
-**Location:** [`Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet`](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet)
+> **Quick Summary:** This document explains everything you need to know about our compiled dataset in **simple, beginner-friendly terms**.  
+> **Master File:** [`curitiba_complete_features.parquet`](file:///Users/vishalsingh/Desktop/Projects%202026/Digital%20Twin%20for%20Urban%20Mobility%20Systems/Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet) (Size: **14.7 GB** | Rows: **525.6 Million** | Days: **1,224 Days** | Total Features: **38**).
 
 ---
 
-## 1. Executive Summary & Master Dataset Specifications
+## 1. What is This Dataset About?
 
-This dataset represents the consolidated, model-ready longitudinal bus transit operations of **Curitiba, Brazil** — one of the world's most renowned Bus Rapid Transit (BRT) networks. It combines high-frequency GPS tracking, route schedules, GIS stop locations, calibrated boarding dwell physics, and road segment congestion metrics into a single unified Parquet dataset.
+Every single row in this dataset represents **one bus travelling from one stop to the next stop**:
 
-| Dataset Metric | Official Value | Description |
+$$\text{Bus Leaves Stop A} \xrightarrow{\quad \text{Travel Time (Seconds)} \quad} \text{Bus Arrives at Stop B}$$
+
+* **What we want to predict (The Target):** `travel_time_sec` (how many seconds the bus takes between Stop A and Stop B).
+* **Where does it come from?** The public bus system of **Curitiba, Brazil** (one of the world's most famous bus rapid transit networks).
+
+---
+
+## 2. Raw Features vs. Features We Developed
+
+To build our Digital Twin, we combined raw transit data with **new features we engineered ourselves** across Milestones 1 to 4.
+
+```
+┌──────────────────────────────────────┐       ┌──────────────────────────────────────┐
+│       1. Raw Features (11)           │       │    2. Features We Developed (27)     │
+│  What came directly from Curitiba    │  ───► │  What WE calculated and engineered   │
+│  GPS pings and bus line schedules    │       │  across Milestones 1, 2, 3, and 4    │
+└──────────────────────────────────────┘       └──────────────────────────────────────┘
+```
+
+### A. Raw Features (Came from the Original Raw Data)
+These features were recorded directly by the GPS hardware on the buses or provided by the transit agency:
+
+| Feature Name | Type | What It Means |
 | :--- | :---: | :--- |
-| **File Format** | **Apache Parquet (Snappy)** | Columnar, partitioned by operational date |
-| **File Size on Disk** | **14.68 GB** | Highly compressed binary storage |
-| **Total Record Count** | **525,599,854 rows** | Stop-to-stop bus transitions |
-| **Operational Days** | **1,224 days** | Longitudinal records spanning multiple years |
-| **Temporal Span** | **2017-01-26 to 2026-06-02** | Multi-year historical transit operations |
-| **Row Groups** | **1,224 row groups** | Exactly 1 self-contained row group per day |
-| **Total Features** | **38 columns** | Spatial, temporal, kinematic, and categorical |
+| `vehicle` | Text | Bus registration code (e.g. `BA002`) |
+| `line_code` | Text | Bus route number (e.g. `342`, `203`, `500`) |
+| `line_name` | Text | Name of the route (e.g. `BAIRRO ALTO / BOA VISTA`) |
+| `itinerary_id` | Text | Unique code for the specific path/direction the bus runs |
+| `from_stop_id` | Text | ID number of the departure stop |
+| `to_stop_id` | Text | ID number of the arrival stop |
+| `from_stop_seq` | Number | Stop order number along the route (1st stop, 2nd stop, etc.) |
+| `to_stop_seq` | Number | Next stop order number along the route |
+| `from_stop_name`| Text | Name of the departure stop (e.g. `Terminal Bairro Alto`) |
+| `to_stop_name` | Text | Name of the arrival stop |
+| `departure_time`| Date/Time| Exact time the bus left the departure stop |
+| `arrival_time` | Date/Time| Exact time the bus arrived at the arrival stop |
 
 ---
 
-## 2. Transit Network & Topology Scale
+### B. Features We Developed (Engineered by Us)
+We engineered **27 additional features** to give machine learning models deep knowledge of physics, traffic, and time:
 
-The dataset covers the entirety of Curitiba's integrated transit network (*Rede Integrada de Transporte - RIT*):
+| What We Built | Features Created | Why We Built It |
+| :--- | :--- | :--- |
+| **Milestone 1: Physics & Dwell** | `dwell_time_sec`<br>`net_moving_sec`<br>`speed_kmh` | Calculated how long passengers spend boarding/exiting (`dwell_time_sec`) vs pure moving time (`net_moving_sec`) and speed in km/h. |
+| **Milestone 2: Road Links & Time Bins** | `segment_id`<br>`distance_m`<br>`direction`<br>`time_bin_5min`<br>`time_slot`<br>`hour`, `minute`<br>`is_peak_hour`<br>`peak_period` | • Connected stops into unique road links (`segment_id`).<br>• Calculated physical road distance in meters (`distance_m`).<br>• Split the 24-hour day into 288 5-minute time slots.<br>• Flagged morning & evening rush hours (`is_peak_hour`). |
+| **Milestone 3: Longitudinal Trips** | `trip_id` | Grouped consecutive stop rows into whole continuous bus journeys across the day. |
+| **Milestone 4: Fleet & Traffic Baseline** | `service_category`<br>`bus_color`<br>`card_only`<br>`service_date`<br>`month`, `year`<br>`day_of_week`, `day_index`<br>`is_weekend`<br>`segment_hist_mean_sec`<br>`congestion_index`<br>`is_interpolated` | • Extracted vehicle types (Express, Feeder, Circular) and colors.<br>• Added calendar features (weekdays vs weekends).<br>• Calculated historical baseline average speed for every road link (`segment_hist_mean_sec`).<br>• Detected traffic jams (`congestion_index`).<br>• Flagged GPS quality gaps (`is_interpolated`). |
 
+---
+
+## 3. Numerical vs. Categorical Features
+
+For anyone building machine learning or deep learning models, here is the exact separation of all **38 columns**:
+
+### A. Numerical Features (18 Columns)
+*These are numbers (seconds, meters, indexes, flags) you can do math on:*
+
+| Column Name | Unit / Range | What It Represents |
+| :--- | :---: | :--- |
+| **`travel_time_sec`** | **Seconds ($5 - 600\text{s}$)** | **TARGET VARIABLE:** Time taken to travel between stops |
+| `distance_m` | Meters ($10 - 13,000\text{m}$) | Road distance between stops |
+| `dwell_time_sec` | Seconds ($0 - 22\text{s}$) | Passenger boarding time at the stop |
+| `net_moving_sec` | Seconds | Travel time minus dwell time (*target-derived*) |
+| `speed_kmh` | km/h | Average vehicle speed on this link (*target-derived*) |
+| `segment_hist_mean_sec` | Seconds | Historical average time for this link in the past |
+| `congestion_index` | Ratio (e.g. $1.0 = \text{normal}$) | Ratio of current travel time vs past history (*target-derived*) |
+| `from_stop_seq` | $1, 2, 3 \dots$ | Sequence number of the departure stop |
+| `to_stop_seq` | $2, 3, 4 \dots$ | Sequence number of the arrival stop |
+| `hour` | $0 \dots 23$ | Hour of departure |
+| `minute` | $0 \dots 59$ | Minute of departure |
+| `time_bin_5min` | $0 \dots 287$ | 5-minute slot index of the day |
+| `day_index` | $0 \dots 6$ | Day index ($0 = \text{Monday}, 6 = \text{Sunday}$) |
+| `month` | $1 \dots 12$ | Calendar month |
+| `year` | $2017 \dots 2026$ | Operational year |
+| `is_weekend` | $0 \text{ or } 1$ | 1 for Saturday & Sunday, 0 for weekdays |
+| `is_peak_hour` | $0 \text{ or } 1$ | 1 during rush hour (7-9 AM, 5-7:30 PM), 0 otherwise |
+| `is_interpolated` | $0 \text{ or } 1$ | 1 if GPS was smoothly filled in, 0 if raw GPS |
+
+---
+
+### B. Categorical Features (20 Columns)
+*These are text labels, categories, or IDs that need encoding (e.g. One-Hot, Label Encoding, or Embeddings):*
+
+| Column Name | Examples | What It Represents |
+| :--- | :--- | :--- |
+| `trip_id` | `TRIP_2017_0000001` | Unique ID for each complete bus trip |
+| `service_date` | `2017-01-26` | Date of the bus operation |
+| `vehicle` | `BA002`, `AL301` | Bus vehicle registration plate / fleet ID |
+| `line_code` | `342`, `203`, `500` | Route number |
+| `line_name` | `BAIRRO ALTO / BOA VISTA` | Route name in Portuguese |
+| `itinerary_id` | `1024-1` | Specific path variant of the route |
+| `service_category`| `ALIMENTADOR`, `EXPRESSO` | Bus service tier (Feeder, BRT Express, etc.) |
+| `bus_color` | `LARANJA`, `VERMELHA` | Bus color (indicates service type) |
+| `card_only` | `True`, `False` | Whether cash is accepted or card-only |
+| `direction` | `IDA`, `VOLTA` | Direction of route (Outbound vs Inbound) |
+| `segment_id` | `1024_1025` | Unique code for the road link connecting 2 stops |
+| `from_stop_id` | `25001` | Unique ID of departure stop |
+| `to_stop_id` | `25002` | Unique ID of arrival stop |
+| `from_stop_name` | `Terminal Bairro Alto` | Name of departure stop |
+| `to_stop_name` | `Rua Alberico Flores` | Name of arrival stop |
+| `departure_time` | `2017-01-26 10:18:51` | Departure timestamp |
+| `arrival_time` | `2017-01-26 10:19:18` | Arrival timestamp |
+| `time_slot` | `MORNING_PEAK`, `MIDDAY` | Readable time of day period |
+| `day_of_week` | `Monday`, `Tuesday` | Day of week name |
+| `peak_period` | `AM_PEAK`, `PM_PEAK`, `OFF_PEAK` | Specific rush hour category |
+
+---
+
+## 4. Key Data Insights (In Plain English)
+
+### 1. How Long Does a Bus Take Between Two Stops?
+* **Median Travel Time:** **53.5 seconds** (~0.9 minutes).
+* **Mean Travel Time:** **97.3 seconds** (~1.6 minutes).
+* Most trips between consecutive stops take between **35 seconds and 90 seconds**.
+
+### 2. How Far Apart are Bus Stops?
+* **Median Distance:** **312 meters**.
+* Most stops are separated by **230 meters to 430 meters**, which represents a comfortable 3-to-5 minute walking distance for passengers.
+
+### 3. How Fast Do the Buses Move?
+* **Average Speed:** **21.5 km/h** in standard city traffic.
+* Red BRT Express buses on dedicated central lanes reach speeds of **40 to 55 km/h**.
+
+### 4. What Kinds of Buses are in the Dataset?
+Curitiba uses color-coded buses:
+* 🟧 **Orange (Alimentador - 35.7%):** Feeder buses bringing passengers from outer suburbs into terminals.
+* 🟩 **Green (Interbairros - 21.1%):** Circular buses connecting neighborhoods around the city without going downtown.
+* 🟨 **Yellow (Convencional - 19.8%):** Regular buses connecting inner neighborhoods to downtown.
+* 🟥 **Red (Expresso BRT - 10.2%):** Giant bi-articulated red buses running on dedicated busways with raised tube stations.
+* ⬜ **Silver (Linha Direta - 5.5%):** Fast "Ligeirinho" buses that only stop at select tube stations.
+
+---
+
+## 5. Golden Rules for Anyone Building Models on This Data
+
+> [!WARNING]
+> ### 🛑 1. Do NOT Leak the Target Answer!
+> Three columns were calculated **using the actual travel time**:
+> * `net_moving_sec`
+> * `speed_kmh`
+> * `congestion_index`
+>
+> If you give these to your model as inputs, your model is cheating because it is seeing the answer! **Always drop these 3 columns before training.**
+
+> [!IMPORTANT]
+> ### ⏱️ 2. Always Split by Time (Chronologically)!
+> Never use `train_test_split(..., shuffle=True)`.  
+> In the real world, models use **past data** to predict **future buses**. Always train on earlier dates/trips and test on later dates/trips.
+
+> [!TIP]
+> ### 🔄 3. Use the Connected Trip Sequence!
+> The best feature for predicting the next stop's travel time is **how long the bus took at the previous stop** (`prev_travel_time_sec`). If the bus is running late right now, it will probably be late at the next stop too!
+
+---
+
+## 6. How to Load the Data in Python
+
+```python
+import pyarrow.parquet as pq
+
+# 1. Connect to the master parquet file
+pf = pq.ParquetFile("Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet")
+
+# 2. Load 1 full day of operations into memory in ~0.5 seconds:
+cols_to_use = ['departure_time', 'vehicle', 'line_code', 'distance_m', 'travel_time_sec']
+df_day = pf.read_row_group(0, columns=cols_to_use).to_pandas()
+
+print(f"Loaded {len(df_day):,} records!")
+print(df_day.head())
 ```
-                        ┌──────────────────────────────────────────────┐
-                        │        Curitiba RIT Transit Network          │
-                        │    525.6M Observations across 1,224 Days     │
-                        └──────────────────────┬───────────────────────┘
-                                               │
-        ┌──────────────────────┬───────────────┴───────────────┬──────────────────────┐
-        ▼                      ▼                               ▼                      ▼
-  295 Bus Lines          1,570 Vehicles                  8,366 Segments         7,086 Stops
-  (Line Codes)        (Fleet Identifiers)               (Road Graph Links)   (Tube & Curbside)
-```
-
-* **Bus Lines (`line_code`):** **295 lines**, ranging from high-capacity express busways to neighborhood feeders.
-* **Vehicle Fleet (`vehicle`):** **1,570 distinct vehicles**, including standard 12m buses, articulated 18m buses, and bi-articulated 28m BRT coaches.
-* **Road Network Segments (`segment_id`):** **8,366 directed physical road links** connecting consecutive bus stop pairs.
-* **Transit Stops (`from_stop_id`, `to_stop_id`):** **7,086 distinct stops**, including raised glass tube stations (*estações tubo*) and conventional curbside stops.
-
----
-
-## 3. Target Variable Analysis: Travel Time (`travel_time_sec`)
-
-The core prediction target for the Digital Twin is **`travel_time_sec`** — the time taken for a bus to depart one stop and arrive at the subsequent stop.
-
-### Statistical Summary
-
-| Metric | Seconds | Minutes | Interpretation |
-| :--- | :---: | :---: | :--- |
-| **Count** | **525,599,854** | — | Total observed transitions |
-| **Mean** | **97.35 s** | ~1.62 min | Influenced by longer express segments |
-| **Standard Deviation** | **456.71 s** | — | Long-tail variance due to layovers |
-| **Minimum** | **0.01 s** | — | GPS jitter / simultaneous pings (filtered out) |
-| **5th Percentile** | **15.00 s** | 0.25 min | Very short adjacent stops |
-| **25th Percentile (Q1)**| **34.33 s** | ~0.57 min | Short urban hops |
-| **50th Percentile (Median)** | **53.50 s** | ~0.89 min | **True typical travel time** |
-| **75th Percentile (Q3)**| **89.33 s** | ~1.49 min | Moderate traffic / longer link |
-| **95th Percentile** | **324.25 s** | ~5.40 min | Peak congestion or long suburban link |
-| **99th Percentile** | **609.92 s** | ~10.16 min | Heavy congestion / express route |
-| **Maximum** | **44,514 s** | ~12.3 hrs | Overnight parking / terminal holding |
-
-### Recommended Outlier Filtering Rules for Modeling
-To ensure physical realism during machine learning:
-$$\text{Valid Travel Times} = [5.0\text{ s}, 600.0\text{ s}]$$
-$$\text{Valid Distance} > 10.0\text{ m}$$
-* Drops GPS teleportation artifacts ($<5\text{s}$)
-* Drops terminal layovers and depot pauses ($>10\text{ minutes}$)
-
----
-
-## 4. Kinematics & Physical Features
-
-### Physical Distance (`distance_m`)
-* **Median:** **312.4 meters**
-* **Mean:** **445.2 meters**
-* **Interquartile Range (IQR):** 236.7m to 433.5m
-* **Insight:** Most urban stops in Curitiba are spaced roughly 300 to 450 meters apart, allowing convenient pedestrian walking catchments.
-
-### Calibrated Dwell Time (`dwell_time_sec`)
-* **Median:** **14.0 seconds**
-* **Mean:** **13.7 seconds**
-* **Range:** 0.0s to 22.0s
-* **Insight:** Calibrated in Milestone 1 using official Curitiba transit operational guidelines:
-  * Tube stations (*estações tubo*) with level boarding: ~10s to 14s.
-  * Conventional curbside boarding with onboard fare validation: ~16s to 22s.
-
-### Segment Speed (`speed_kmh`)
-* **Median Operating Speed:** **21.5 km/h**
-* **Interquartile Range:** 14.9 km/h to 30.2 km/h
-* **Insight:** Typical operating commercial speed in mixed urban traffic. On dedicated BRT express corridors (*canaletas exclusivas*), speeds regularly reach 40–55 km/h.
-
----
-
-## 5. Fleet Hierarchy & Service Categories
-
-Curitiba organizes its public transport through distinct functional service tiers and color-coded vehicles:
-
-| Service Category | Vehicle Color | Share of Total Records | Role in Urban Mobility |
-| :--- | :--- | :---: | :--- |
-| **ALIMENTADOR** | 🟧 **Orange (Laranja)** | **35.7%** | Feeder buses connecting outer residential neighborhoods to integration terminals. |
-| **INTERBAIRROS** | 🟩 **Green (Verde)** | **21.1%** | Orbital / circumferential routes connecting districts without passing through downtown. |
-| **CONVENCIONAL** | 🟨 **Yellow (Amarela)** | **19.8%** | Standard radial routes connecting inner neighborhoods to the central business district. |
-| **EXPRESSO** | 🟥 **Red (Vermelha)** | **10.2%** | High-capacity bi-articulated BRT buses operating in dedicated central busways (*canaletas*). |
-| **TRONCAL** | 🟨 **Yellow / Orange** | **6.2%** | Trunk lines linking high-density corridors directly into transport terminals. |
-| **LINHA DIRETA** | ⬜ **Silver (Prata)** | **5.5%** | Express "Ligeirinho" buses with few stops, stopping only at raised tube stations. |
-| **MADRUGUEIRO** | ⬛ **Black / Dark** | **0.7%** | Night owl services operating between midnight and 05:00 AM. |
-| **OUTROS / SPECIAL**| 🟦 **Blue / White** | **0.8%** | Special services, tourist lines (*Jardineira*), and hospital loops. |
-
----
-
-## 6. Temporal & Congestion Dynamics
-
-### Rush Hour vs. Off-Peak Operations
-* **Morning Peak (`AM_PEAK`):** **07:00 – 09:00**
-  * Strong inbound directional asymmetry towards downtown employment centers.
-* **Evening Peak (`PM_PEAK`):** **17:00 – 19:30**
-  * Highest network-wide congestion, corridor queue spillovers, and longest travel times.
-* **Off-Peak (`OFF_PEAK`):** **09:30 – 16:30 and 20:00 – 23:00**
-  * Average speeds increase by **~18%** compared to peak congestion.
-
-### 5-Minute Time Bins (`time_bin_5min`)
-* The operational day is discretized into **288 five-minute bins** ($0 \dots 287$).
-* For machine learning, cyclical features are engineered:
-  $$\sin\left(\frac{2\pi \cdot \text{bin}}{288}\right), \quad \cos\left(\frac{2\pi \cdot \text{bin}}{288}\right)$$
-  This guarantees that 23:55 (bin 287) and 00:00 (bin 0) are recognized as continuous in time.
-
----
-
-## 7. Data Quality & Integrity Checks
-
-1. **Completeness & Nulls:**
-   * Core numerical features (`distance_m`, `travel_time_sec`, `departure_time`) have **0% missing values**.
-   * Station names and line metadata have complete coverage through joined transit GTFS tables.
-2. **GPS Interpolation (`is_interpolated`):**
-   * **88.6%** of transitions are based on direct, contiguous GPS pings.
-   * **11.4%** use linear trajectory interpolation where GPS pings experienced temporary transmission latency ($>30\text{s}$).
-3. **Data Leakage Safeguards (Crucial for Modeling):**
-   * **Target-Derived Columns:** `net_moving_sec`, `speed_kmh`, and `congestion_index` are computed from `travel_time_sec`.
-   * **Rule:** Never use these three columns as inputs when training travel-time predictive models, as they leak the target answer.
-4. **Trip Continuity:**
-   * Sorting by `['service_date', 'vehicle', 'itinerary_id', 'departure_time']` reconstructs **30,500+ true connected bus trips per day**, enabling sequential lag features (`prev_travel_time_sec`) and deep sequence models (LSTM, Transformers).
-
----
-
-## 8. Complete 38-Column Feature Catalog
-
-| # | Column Name | Data Type | Role in Pipeline | Description |
-| :-: | :--- | :---: | :---: | :--- |
-| **1** | `trip_id` | `string` | Identifier | Unique identifier for the bus trip |
-| **2** | `service_date` | `string` | Partition Key | Operational date (`YYYY-MM-DD`) |
-| **3** | `vehicle` | `string` | Entity ID | Unique bus fleet identification code (e.g., `BA002`) |
-| **4** | `line_code` | `string` | Categorical | Route number identifier (e.g., `342`, `203`, `500`) |
-| **5** | `line_name` | `string` | Metadata | Human-readable route name |
-| **6** | `itinerary_id` | `string` | Route Variant | Specific route direction and path variation ID |
-| **7** | `service_category` | `string` | Categorical | Service tier (`ALIMENTADOR`, `EXPRESSO`, `TRONCAL`, etc.) |
-| **8** | `bus_color` | `string` | Categorical | Livery color representing service function |
-| **9** | `card_only` | `boolean` | Operational | True if the line only accepts contactless transit cards |
-| **10**| `direction` | `string` | Spatial | Route direction (`IDA` = outbound, `VOLTA` = inbound) |
-| **11**| `segment_id` | `string` | Graph Edge | Unique road link ID (`from_stop_id` $\to$ `to_stop_id`) |
-| **12**| `from_stop_id` | `string` | Graph Node | Identifier of the departure bus stop |
-| **13**| `to_stop_id` | `string` | Graph Node | Identifier of the arrival bus stop |
-| **14**| `from_stop_seq` | `int32` | Sequence | Stop sequence order number at departure |
-| **15**| `to_stop_seq` | `int32` | Sequence | Stop sequence order number at arrival |
-| **16**| `from_stop_name` | `string` | Metadata | Human-readable name of departure stop |
-| **17**| `to_stop_name` | `string` | Metadata | Human-readable name of arrival stop |
-| **18**| `distance_m` | `float64` | **Core Feature** | Physical road segment length in meters |
-| **19**| `departure_time` | `timestamp`| Temporal | Actual timestamp when bus left departure stop |
-| **20**| `arrival_time` | `timestamp`| Temporal | Actual timestamp when bus arrived at next stop |
-| **21**| `travel_time_sec` | `float64` | **Target (y)** | Total travel duration between stops in seconds |
-| **22**| `dwell_time_sec` | `float64` | Physical Feature| Calibrated passenger boarding & alighting dwell time |
-| **23**| `net_moving_sec` | `float64` | Target-Derived | Travel time minus dwell time (*do not use as input*) |
-| **24**| `speed_kmh` | `float64` | Target-Derived | Segment travel speed in km/h (*do not use as input*) |
-| **25**| `hour` | `int32` | Temporal | Hour of departure ($0 \dots 23$) |
-| **26**| `minute` | `int32` | Temporal | Minute of departure ($0 \dots 59$) |
-| **27**| `time_bin_5min` | `int32` | Temporal | 5-minute discretized daily time slot ($0 \dots 287$) |
-| **28**| `time_slot` | `string` | Categorical | Period of day (`MORNING_PEAK`, `EVENING_PEAK`, etc.) |
-| **29**| `day_of_week` | `string` | Temporal | Day of week name (`Monday`, `Tuesday`, etc.) |
-| **30**| `day_index` | `int32` | Temporal | Day of week index ($0 = \text{Monday}, 6 = \text{Sunday}$) |
-| **31**| `is_weekend` | `int32` | Binary Flag | 1 for Saturday/Sunday, 0 for weekdays |
-| **32**| `is_peak_hour` | `int32` | Binary Flag | 1 during morning or evening peak rush hours |
-| **33**| `peak_period` | `string` | Categorical | Peak designation (`AM_PEAK`, `PM_PEAK`, `OFF_PEAK`) |
-| **34**| `segment_hist_mean_sec`| `float64` | Prior Feature | Long-term historical average travel time for this link |
-| **35**| `congestion_index` | `float64` | Target-Derived | Observed travel time $\div$ historical mean (*target-derived*) |
-| **36**| `month` | `int32` | Temporal | Calendar month ($1 \dots 12$) |
-| **37**| `year` | `int32` | Temporal | Operational year |
-| **38**| `is_interpolated` | `int32` | Quality Flag | 1 if trajectory was linearly interpolated, 0 if raw GPS |
