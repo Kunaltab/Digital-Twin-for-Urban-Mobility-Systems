@@ -1,65 +1,86 @@
-# Milestone 5: Bus Travel Time Prediction — Sequence-Aware ML & Deep Models vs. Non-ML Baselines
+# Milestone 5: Travel Time Baseline Models
 
-## 📌 What is This Milestone About?
-
-In this milestone, we predict **how many seconds a bus will take to reach the next stop**.
-
-In this updated version, every bus trip is structured as a **connected sequence of consecutive stops**:
-
-$$\text{Trip } \mathcal{T}: \quad [\text{Stop}_1] \xrightarrow{\Delta t_1} [\text{Stop}_2] \xrightarrow{\Delta t_2} [\text{Stop}_3] \dots \xrightarrow{\Delta t_{N-1}} [\text{Stop}_N]$$
-
-We evaluate three distinct tiers of approaches on the exact same unseen future bus trips:
-1. **Non-ML Reference Baselines (NOT Models):** Fixed guesses, physics speed formulas, historical stop lookups, and last-stop persistence heuristics.
-2. **Sequence-Informed Machine Learning Models:** Tabular algorithms (Linear Regression, Kalman Filter, ANN, Random Forest, GBDT) that receive both link features and the **upstream stop's observed travel time** (`prev_travel_time_sec`).
-3. **Deep Sequence Models:** Recurrent deep learning models (PyTorch Causal Trip LSTM) that pass hidden memory states continuously across the whole trip.
+**Author:** Vishal Singh  
+**Notebook:** [`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb)  
+**Metrics Table:** [`results/metrics_comparison.csv`](results/metrics_comparison.csv)  
+**Diagnostic Charts:** [`results/baseline_model_diagnostics.png`](results/baseline_model_diagnostics.png)
 
 ---
 
-## 📂 Files in this Folder
+## Why I built this milestone
 
-| File | What It Does |
-| :--- | :--- |
-| **[`05_Baseline_Travel_Time_Models.ipynb`](05_Baseline_Travel_Time_Models.ipynb)** | **The Complete Interactive Notebook:** Pre-executed notebook containing clean code, markdown explanations, sequence tensor builders, and 3 diagnostic charts. |
-| **`results/metrics_comparison.csv`** | Official numbers table showing all evaluated methods across categories. |
-| **`results/baseline_model_diagnostics.png`** | 3 visual diagnostic plots comparing accuracy leaderboard, prediction distributions, and error spreads. |
+Before we build complex deep learning models (like Transformers or LSTMs), we have to answer an honest question:  
+**Does machine learning actually beat a simple historical average or a basic speed formula?**
 
----
+If a simple average lookup gives an error of 30 seconds, and a complex neural network gives an error of 35 seconds, then the neural network is useless. That is why I built this benchmark suite.
 
-## 🏆 Final Scoreboard: Sequence-Aware Trip Evaluation
+In this updated version, I structured every bus trip as a **connected sequence of stops**:
 
-All approaches were evaluated on **600 held-out future trips (18,271 stop segments)** in strict chronological order:
+$$\text{Trip}: \quad [\text{Stop 1}] \xrightarrow{\text{time}_1} [\text{Stop 2}] \xrightarrow{\text{time}_2} [\text{Stop 3}] \dots \xrightarrow{\text{time}_{N-1}} [\text{Stop } N]$$
 
-| Rank | Category | Model Name | Approach | Average Error (MAE) ↓ | RMSE ↓ | $R^2$ Score ↑ | Error Reduction vs Guess |
-| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| 🥇 **1** | 🤖 **Trained ML Model** | **Gradient Boosting (GBDT)** | Boosted Trees | **21.13 seconds** | 47.64s | **0.3525** | **+38.6%** |
-| 🥈 **2** | 🤖 **Trained ML Model** | **Neural Network (ANN)** | Feedforward Net | **23.67 seconds** | 50.51s | **0.2722** | **+31.2%** |
-| 🥉 **3** | 🤖 **Trained ML Model** | **Random Forest** | Bagged Trees | **25.47 seconds** | 57.02s | 0.0724 | **+26.0%** |
-| **4** | 🤖 **Trained ML Model** | **Linear Regression** | Ridge Linear | **25.87 seconds** | 52.18s | 0.2233 | **+24.8%** |
-| **5** | 🤖 **Trained ML Model** | **Kalman Filter Speed Tracker** | Dynamic State-Space | **30.89 seconds** | 57.95s | 0.0418 | **+10.3%** |
-| **6** | 📊 **Reference Baseline (Non-ML)** | **Physics Rule (Distance / Speed)** | Kinematic Formula | **31.11 seconds** | 55.88s | 0.1093 | +9.6% |
-| **7** | 🧠 **Deep Sequence Model** | **Trip LSTM (Deep Sequence)** | Causal RNN (PyTorch) | **33.51 seconds** | 61.60s | -0.1138 | +2.6% |
-| **8** | 📊 **Reference Baseline (Non-ML)** | **Overall Median Guess** | Fixed Constant | **34.42 seconds** | 61.47s | -0.0780 | 0.0% |
-| **9** | 📊 **Reference Baseline (Non-ML)** | **Bus Stop Historical Average** | Lookup Table | **35.69 seconds** | 57.44s | 0.0586 | -3.7% |
-| **10** | 📊 **Reference Baseline (Non-ML)** | **Trip Last-Stop Persistence** | Sequential Heuristic | **41.21 seconds** | 70.69s | -0.4255 | -19.7% |
+This allows the models to see how long the bus took on the **previous stop** (`prev_travel_time_sec`), exactly how a real GPS tracker monitors a delayed bus.
 
 ---
 
-## 🔬 Key Takeaways:
+## What approaches did I test?
 
-1. **Upstream Delay Information Dramatically Boosts Prediction:**
-   * Adding the previous segment's observed travel time (`prev_travel_time_sec`) allows tree and neural models to understand whether a bus is currently encountering congestion.
-   * **GBDT achieves 21.13s MAE** (+38.6% error reduction over the median guess).
-2. **True Trip-Level Splitting Eliminates Leakage:**
-   * In this update, records are partitioned strictly by complete bus trips in chronological order (2,800 train trips $\to$ 600 validation trips $\to$ 600 future test trips).
-3. **Gateway to Milestone 6 (Transformers & TCNs):**
-   * The PyTorch sequence tensor pipeline (`[batch_size, seq_len, features]`) demonstrated in Part C connects directly with teammate deep learning architectures (Transformers with causal attention and Temporal Convolutional Networks).
+I tested three distinct tiers of approaches on the exact same unseen future bus trips:
+
+1. **Non-ML Reference Baselines (Simple Heuristics):**
+   * *Overall Median Guess:* Always guessing 49 seconds (the median travel time).
+   * *Physics Rule ($d / v$):* Distance divided by free-flow urban speed (18 km/h).
+   * *Bus Stop Historical Average:* Looking up what this road segment historically took in the past.
+   * *Trip Last-Stop Persistence:* Guessing that the next stop will take the same time as the stop right before it.
+
+2. **Machine Learning Models (Sequence-Informed):**
+   * *Linear Regression (Ridge)*
+   * *Kalman Filter Speed Tracker:* Dynamically updates estimated speed stop-by-stop along the trip.
+   * *Neural Network (ANN / MLP):* 2-layer feedforward network.
+   * *Random Forest:* 30 decision trees with depth 12.
+   * *Gradient Boosted Decision Trees (GBDT):* Fast histogram-based boosted trees.
+
+3. **Deep Sequence Model (PyTorch):**
+   * *Trip LSTM:* A 2-layer recurrent neural network that processes the entire trip as a 3D sequence tensor `[batch_size, seq_len, features]` and passes hidden memory forward across stops.
 
 ---
 
-## 🚀 How to Run the Notebook
+## The Results (Tested on 600 Future Trips / 18,271 Stop Segments)
 
+All models were evaluated strictly on future, unobserved bus trips in chronological order:
+
+| Model / Baseline | Category | Average Error (MAE) | RMSE | R² Score | Improvement over Guess |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Gradient Boosting (GBDT)** | Trained ML Model | **21.13s** | 47.64s | **0.3525** | **+38.6%** |
+| **Neural Network (ANN)** | Trained ML Model | **23.67s** | 50.51s | **0.2722** | **+31.2%** |
+| **Random Forest** | Trained ML Model | **25.47s** | 57.02s | 0.0724 | **+26.0%** |
+| **Linear Regression** | Trained ML Model | **25.87s** | 52.18s | 0.2233 | **+24.8%** |
+| **Kalman Filter Speed Tracker** | Trained ML Model | **30.89s** | 57.95s | 0.0418 | **+10.3%** |
+| **Physics Rule ($d / v$)** | Reference Baseline | **31.11s** | 55.88s | 0.1093 | +9.6% |
+| **Trip LSTM (Deep Sequence)** | Deep Learning Model | **33.51s** | 61.60s | -0.1138 | +2.6% |
+| **Overall Median Guess** | Reference Baseline | **34.42s** | 61.47s | -0.0780 | 0.0% |
+| **Bus Stop Historical Average** | Reference Baseline | **35.69s** | 57.44s | 0.0586 | -3.7% |
+| **Trip Last-Stop Persistence** | Reference Baseline | **41.21s** | 70.69s | -0.4255 | -19.7% |
+
+---
+
+## What I learned from these experiments
+
+1. **Gradient Boosting (GBDT) is the clear winner for tabular baselines:**
+   * It achieved an average error of only **21.13 seconds**, easily beating the historical lookup (~35.7s) and physics rule (~31.1s).
+   * It trains in under 0.6 seconds.
+2. **Upstream delay information makes a massive difference:**
+   * Giving models the previous stop's actual travel time (`prev_travel_time_sec`) cut errors significantly. When a bus gets stuck at Stop 2, the downstream delay is carried forward.
+3. **Why did basic LSTM perform moderately (~33.5s)?**
+   * Without extensive hyperparameter tuning or pretrained route embeddings, a basic vanilla LSTM struggles compared to tree-based models on tabular features.
+   * This directly motivates **Milestone 6**, where we use entity embeddings and causal Transformer architectures (similar to Nishant's `demo.ipynb`) to properly capture route geometry.
+
+---
+
+## How to run the notebook
+
+Open the notebook in your IDE (VS Code or JupyterLab):
 ```bash
-# Open the notebook in VS Code or JupyterLab
+source .venv/bin/activate
 jupyter lab "Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb"
 ```
-Click **"Run All"** — it executes in under 15 seconds.
+Click **"Run All"** — it runs through the data preparation, trains all 10 models, and plots the diagnostic charts in under 15 seconds.
