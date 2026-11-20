@@ -1,53 +1,54 @@
-# Code Directory — Pipeline Scripts & Exploratory Notebooks
+# Code Directory: Pipelines & Notebooks
 
-This folder contains the core data engineering, ingestion, data cleaning, exploratory analysis, and master dataset compilation pipelines for the **Digital Twin for Urban Mobility Systems (DTUMOS)** project.
+**Author:** Vishal Singh  
+**Project:** Digital Twin for Urban Mobility Systems  
+
+This folder contains the core data engineering scripts, compilation pipelines, and exploratory data analysis notebooks that power our project.
 
 ---
 
-## 📂 Scripts & Notebooks Inventory
+## What is in this folder?
 
-| File | Type | Primary Purpose | Key Outputs / Artifacts |
+Here is a quick overview of each script and what it is responsible for:
+
+| File | Type | What It Does | Key Outputs |
 | :--- | :--- | :--- | :--- |
-| **[`01_Raw_Dataset – Curitiba Bus Linear Interpolation.py`](01_Raw_Dataset%20%E2%80%93%20Curitiba%20Bus%20Linear%20Interpolation.py)** | Python Script | Reorganizes raw Hugging Face Parquet snapshots into human-readable date partitions (`YYYY/Mon/DD-Mon-YYYY`) across itineraries, tracking, and lines. | 3,830 partitioned Parquet files (~5.1 GB) in `Datasets/CuritibaResearch_Bus-linear-interpolation/` |
-| **[`02_Raw_Dataset – Delhi Bus Data_RealTime.py`](02_Raw_Dataset%20%E2%80%93%20Delhi%20Bus%20Data_RealTime.py)** | Python Script | Real-time GTFS-RT Protocol Buffer ingestion client for Delhi bus transit (DIMTS/DTC) for cross-city transferability tests. | Live vehicle position snapshots |
-| **[`03_Complete_Compiled_Curitibia Bus Data.py`](03_Complete_Compiled_Curitibia%20Bus%20Data.py)** | Python Script (565 lines) | **Master Unified Compilation Pipeline.** Processes all available years (2017–2026) and all Curitiba bus routes into a single consolidated Parquet file with zero artificial filters. | `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet` (38 features)<br/>`curitiba_complete_features_sample.csv` (1,000 rows) |
-| **[`04_Digital_Twin_Concise_EDA.ipynb`](04_Digital_Twin_Concise_EDA.ipynb)** | Jupyter Notebook (25 cells) | Focused, executive Exploratory Data Analysis covering dwell time mechanics, speed distributions, rush-hour drops, and target leakage prevention guidelines. | 10 pre-computed visual figures and distribution dashboards |
+| **`01_Raw_Dataset – Curitiba Bus Linear Interpolation.py`** | Python Script | Reorganizes raw Hugging Face Parquet snapshots into clean, human-readable date partitions (`YYYY/Mon/DD-Mon-YYYY`). | 3,830 partitioned Parquet files (~4.97 GB) in `Datasets/CuritibaResearch_Bus-linear-interpolation/` |
+| **`02_Raw_Dataset – Delhi Bus Data_RealTime.py`** | Python Script | Real-time GTFS-RT protocol buffer ingestion client for Delhi bus transit (DIMTS/DTC), used for cross-city transferability tests. | Live vehicle position snapshots |
+| **`03_Complete_Compiled_Curitibia Bus Data.py`** | Python Script (565 lines) | **Master Compilation Pipeline:** Merges all 3 raw tables across all available dates (2017–2026) into a single 38-feature master Parquet file. | `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet` (14.68 GB, 525M rows) |
+| **`04_Digital_Twin_Concise_EDA.ipynb`** | Jupyter Notebook | Focused Exploratory Data Analysis covering dwell time mechanics, speed distributions, rush-hour drops, and target leakage prevention. | 10 pre-computed visual figures and distribution dashboards |
 
 ---
 
-## 🌟 Master Compilation Pipeline: `03_Complete_Compiled_Curitibia Bus Data.py`
+## Deep Dive: The Master Compiler (`03_Complete_Compiled_Curitibia Bus Data.py`)
 
-This script was designed to eliminate the limitations of small sample batches and provide machine learning researchers (Priya & Nishant) with an unconstrained, production-grade dataset for training arrival-time prediction and digital twin models.
+I wrote this script to solve a major headache: working with thousands of small raw Parquet files scattered across different dates was slow and error-prone. 
 
-### Key Architectural Highlights:
-1. **Zero Artificial Constraints:** By default, processes all 1,224 available observation dates (2017–2026) and all Curitiba bus routes.
-2. **High-Performance Vectorization:** Replaces row-by-row iteration with vectorized Pandas shift operations (`shift(-1)`), boosting extraction speed to **~800,000 segment traversals per second** (~1.2 seconds per operational day).
-3. **Flat RAM Streaming via PyArrow:** Streams processed batches date-by-date directly to disk using `pyarrow.parquet.ParquetWriter(..., compression="snappy")`. This guarantees memory usage remains flat (~200–400 MB) even when processing gigabytes of raw GPS tracking.
-4. **Canonical 38-Feature Schema:** Consolidates all engineered features from Milestones 1 through 4 into a unified format:
-   * **Target ($y$):** `travel_time_sec` (inter-stop traversal duration).
-   * **Dwell & Physics (Milestone 1):** `dwell_time_sec` (category-aware dwell priors), `net_moving_sec` (pure road driving time).
-   * **Segment Dynamics (Milestone 2):** `segment_id`, `from_stop_id`, `to_stop_id`, `from_stop_seq`, `to_stop_seq`, `from_stop_name`, `to_stop_name`, `distance_m`, `speed_kmh`, `time_bin_5min`, `time_slot`, `is_peak_hour`, `peak_period`, `segment_hist_mean_sec`, `congestion_index`.
-   * **Vehicle Trips (Milestone 3):** `trip_id`, `vehicle`, `line_code`.
-   * **Operational & Calendar Metadata (Milestone 4):** `service_date`, `line_name`, `itinerary_id`, `service_category`, `bus_color`, `card_only`, `direction`, `hour`, `minute`, `day_of_week`, `day_index`, `is_weekend`, `month`, `year`, `is_interpolated`.
+This master script takes the raw GPS tracking, route geometries, and line metadata, and compiles them into a single, clean, model-ready Parquet dataset.
+
+### Key Engineering Choices I Made:
+1. **Flat RAM Streaming with PyArrow:** Instead of loading gigabytes of data into RAM, the script processes one date at a time and streams the results directly to disk using `pyarrow.parquet.ParquetWriter(..., compression="snappy")`. Memory usage stays flat around ~200–400 MB.
+2. **Fast Vectorized Segment Traversal:** Rather than using slow `for` loops across rows, I used Pandas vectorized `.shift(-1)` operations to pair departure and arrival timestamps. This processes ~800,000 stop transitions per second (~1.2s per operational day).
+3. **Date-Aware Joining:** For every operational day, the script matches tracking pings with the exact route layout from that specific day. This prevents "route drift" where bus stops were moved or renamed over the years.
+4. **Canonical 38-Feature Schema:** Unites dwell times, physical road distances, 5-minute time slots, rush-hour flags, and historical traffic baselines into one consistent table.
 
 ### Command-Line Usage:
 ```bash
-# Run default full compilation (all years, all lines)
+# Run default full compilation (all available years and all lines)
 python "Code/03_Complete_Compiled_Curitibia Bus Data.py"
 
-# Compile specific years only (e.g., 2020 and 2021)
-python "Code/03_Complete_Compiled_Curitibia Bus Data.py" --years 2020,2021
+# Compile specific years only (e.g. 2019 and 2020)
+python "Code/03_Complete_Compiled_Curitibia Bus Data.py" --years 2019,2020
 
-# Compile specific bus lines only (e.g., lines 020 and 021)
+# Compile specific lines only (e.g. lines 020 and 021)
 python "Code/03_Complete_Compiled_Curitibia Bus Data.py" --lines 020,021
-
-# Adjust batch commit size (default: 50 dates per flush)
-python "Code/03_Complete_Compiled_Curitibia Bus Data.py" --chunk-size 100
 ```
+
+*Note: 2021 was not included in the Hugging Face dataset release. If you specify `--years 2021`, the script will notify you that no matching dates were found.*
 
 ---
 
-## 🔗 Relationship Between `Code/` and `Progress/`
+## Relationship Between `Code/` and `Progress/`
 
-* **`Progress/`** contains milestone-specific sprint deliverables and historical progression (e.g. M1 dwell prototype, M2 5-min link features, M3 multi-vehicle scaling, and M4 date-aware 2020 baseline dataset).
-* **`Code/`** houses repository-wide production scripts, ingestion utilities, master compilers, and shared exploratory analysis notebooks.
+* **`Progress/`** contains sprint deliverables and working prototypes (e.g. Milestone 1 dwell time prototype, Milestone 2 link feature extraction, and Milestone 5 baseline models).
+* **`Code/`** houses repository-wide production pipelines, dataset compilers, and shared exploratory analysis notebooks.

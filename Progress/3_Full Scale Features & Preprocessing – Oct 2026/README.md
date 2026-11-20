@@ -1,88 +1,55 @@
-# Milestone 3: Full-Scale Features & Preprocessing (12 Oct 2026)
+# Milestone 3: Full-Scale Feature Dataset
 
-## 📌 Overview
-
-This dedicated folder contains the **complete, full-scale feature extraction pipeline** and the production dataset for machine learning model development.
-
-It unifies the methodology established in:
-* **Milestone 1:** Stop dwell time extraction (~11.9s baseline) and physical speed constraints.
-* **Milestone 2:** Stop-to-stop road link segmentation, 5-minute time binning ($0 \dots 287$), and congestion index calculation.
-
-By processing the raw Curitiba AVL tracking files at scale, it provides a massive, high-variance dataset capturing dozens of vehicles across different days and traffic periods.
+**Author:** Vishal Singh  
+**Date:** 12 October 2026  
+**Script:** [`build_full_dataset.py`](build_full_dataset.py) (~8 seconds runtime)  
+**Output Dataset:** `full_segment_features_5min.parquet` (118,386 samples, ~3.1 MB)  
+**Sample Preview:** [`full_segment_features_sample.csv`](full_segment_features_sample.csv) (100 rows)
 
 ---
 
-## 📂 Files in this Folder
+## Why I built this milestone
 
-| File | Format | Description |
+In Milestone 2, I tested our feature extraction logic on a single test run (~549 rows). In Milestone 3, my goal was to scale that pipeline to process full raw AVL tracking files across multiple days and dozens of vehicles.
+
+This provided our modeling team with a high-variance dataset capturing real-world traffic swings across morning rush, evening rush, and late-night conditions.
+
+---
+
+## Files in this folder
+
+| File | Type | What It Does |
 | :--- | :--- | :--- |
-| **[`build_full_dataset.py`](build_full_dataset.py)** | Python Script | Complete end-to-end extraction pipeline. Auto-locates raw tracking files, links stop geometry, extracts traversals, computes 5-minute bins and congestion indices, and exports clean Parquet/CSV files. |
-| **[`full_segment_features_5min.parquet`](full_segment_features_5min.parquet)** | Parquet (~3.1 MB) | **The primary dataset for ML models.** Contains **118,386 segment traversal runs** across 88 unique bus vehicles and 112 road links. |
+| **[`build_full_dataset.py`](build_full_dataset.py)** | Python Script | Automated extraction pipeline that reads raw tracking files, links stop geometry, extracts segment traversals, tags 5-minute bins, and exports Parquet/CSV files. |
+| **`full_segment_features_5min.parquet`** | Parquet (~3.1 MB) | The full-scale dataset containing **118,386 segment traversal runs** across 88 unique bus vehicles and 112 road links. |
 | **[`full_segment_features_sample.csv`](full_segment_features_sample.csv)** | CSV (~18 KB) | 100-row preview for quick visual inspection in Excel or VS Code. |
 
 ---
 
-## 📊 Dataset Analytics & Traffic Summary
+## Dataset Statistics & Traffic Patterns
 
-| Metric | Full Production Value |
-| :--- | :--- |
-| **Total Traversal Samples** | **118,386** |
-| **Unique Bus Vehicles** | **88 buses** |
-| **Distinct Road Segments** | **112** |
-| **5-Minute Time Bins Covered** | **240 / 288 bins** across the 24-hour day |
-| **Average Segment Length** | **340.3 meters** |
-| **Average Traversal Time** | **69.1 seconds** |
-| **Overall Average Speed** | **23.3 km/h** |
+Here is what the full-scale dataset captured across the Curitiba network:
 
-### Traffic Period Distribution:
-* **Morning Peak (07:00–09:30):** 968 traversals | Average Speed: **30.45 km/h** | Avg Travel Time: **50.3s** | Congestion Index: **0.75**
-* **Evening Peak (17:00–19:30):** 15,721 traversals | Average Speed: **22.63 km/h** | Avg Travel Time: **70.1s** | Congestion Index: **1.01**
-* **Off-Peak:** 101,697 traversals | Average Speed: **23.30 km/h** | Avg Travel Time: **69.1s** | Congestion Index: **1.00**
+| Metric | Full Scale Value | What It Means |
+| :--- | :---: | :--- |
+| **Total Traversal Samples** | **118,386** | Individual stop-to-stop bus journeys |
+| **Unique Bus Vehicles** | **88 buses** | Captures driving variance across different drivers and vehicles |
+| **Distinct Road Segments** | **112** | Complete circular coverage of Route 021 |
+| **5-Minute Bins Covered** | **240 / 288 bins** | Captures morning rush, midday, evening rush, and late night |
+| **Average Segment Length** | **340.3 meters** | Typical distance between consecutive stops |
+| **Average Traversal Time** | **69.1 seconds** | Average duration to travel between stops |
+| **Overall Average Speed** | **23.3 km/h** | Typical operating speed in urban traffic |
 
----
-
-## 🧮 Summary of Features Included
-
-| Column Name | Category | Description |
-| :--- | :--- | :--- |
-| **`travel_time_sec`** | **Target ($y$)** | Actual time taken to cross the road segment (seconds). |
-| `trip_id` | Identifier | Unique identifier per trip run (e.g. `TRIP_0042_MB300`). |
-| `vehicle` | Identifier | Bus identifier (e.g. `MB300`, `BB302`). |
-| `segment_id` | Spatial ID | Unique road segment ID (e.g. `SEG_001_002`). |
-| `from_stop_seq`, `to_stop_seq` | Spatial ID | Starting and ending stop sequence numbers. |
-| `from_stop_name`, `to_stop_name` | Metadata | Departure and arrival stop names. |
-| `distance_m` | Physical | Exact road segment distance in meters. |
-| `dwell_time_sec` | Physical | Baseline station dwell time ($11.9\text{s}$). |
-| `net_moving_sec` | Physical | Pure driving time ($\text{travel\_time} - \text{dwell\_time}$). |
-| `speed_kmh` | Physical | Traversal speed in km/h. |
-| `departure_time`, `arrival_time` | Temporal | Exact timestamps. |
-| `time_bin_5min` | Temporal | 5-minute interval index ($0 \dots 287$). |
-| `time_slot` | Temporal | Formatted time window (e.g. `07:15-07:20`). |
-| `hour`, `minute` | Temporal | Hour ($0 \dots 23$) and minute ($0 \dots 59$). |
-| `day_of_week`, `day_index` | Calendar | Day name and index ($0 \dots 6$). |
-| `is_weekend` | Calendar | $1$ for weekend, $0$ for weekday. |
-| `is_peak_hour` | Traffic Context | $1$ for rush hour, $0$ for off-peak. |
-| `peak_period` | Traffic Context | Morning Peak, Evening Peak, or Off-Peak. |
-| `segment_hist_mean_sec` | Traffic Context | Historical average travel time for that specific link. |
-| `congestion_index` | Traffic Context | Congestion ratio ($>1.0$ indicates traffic congestion). |
+### Traffic Period Breakdown:
+* **Morning Peak (07:00–09:30):** 968 traversals | Average Speed: **30.5 km/h** | Congestion Index: **0.75** (traffic flows relatively smoothly).
+* **Evening Peak (17:00–19:30):** 15,721 traversals | Average Speed: **22.6 km/h** | Congestion Index: **1.01** (heavy traffic and queue spillovers).
+* **Off-Peak:** 101,697 traversals | Average Speed: **23.3 km/h** | Congestion Index: **1.00** (normal baseline operations).
 
 ---
 
-## 🚀 How to Run or Re-Generate the Full Dataset
+## How to Load and Split the Data in Python
 
-To process the full dataset, simply run:
-
-```bash
-python "Progress/3_Full Scale Features & Preprocessing – Oct 2026/build_full_dataset.py"
-```
-
-The script reads the raw Parquet files directly from `Datasets/Curitibaresearch_Bus-linear-interpolation/` and generates `full_segment_features_5min.parquet` in under 10 seconds.
-
----
-
-## 💻 Python Quick Start for Model Training (Priya & Nishant)
-
-Here is how the modeling team loads and splits the full dataset in Python:
+Here is the Python snippet to load this dataset and perform a strict chronological split (to prevent temporal data leakage):
 
 ```python
 import pandas as pd
@@ -98,23 +65,5 @@ split_idx = int(0.70 * len(df))
 train_df = df.iloc[:split_idx].copy()
 test_df  = df.iloc[split_idx:].copy()
 
-# 4. Define features (X) and target (y)
-features = [
-    "distance_m",
-    "dwell_time_sec",
-    "time_bin_5min",
-    "hour",
-    "minute",
-    "day_index",
-    "is_peak_hour",
-    "segment_hist_mean_sec"
-]
-target = "travel_time_sec"
-
-X_train, y_train = train_df[features], train_df[target]
-X_test,  y_test  = test_df[features],  test_df[target]
-
-print(f"✓ Training set: {len(X_train):,} samples")
-print(f"✓ Testing set:  {len(X_test):,} samples")
+print(f"Train samples: {len(train_df):,} | Test samples: {len(test_df):,}")
 ```
-
