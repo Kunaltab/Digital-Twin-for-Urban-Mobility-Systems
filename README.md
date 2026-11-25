@@ -45,10 +45,9 @@ Digital-Twin-for-Urban-Mobility-Systems/
 │   │   ├── bus_lines/                  # 1,303 daily Parquet files (routes, categories, bus colors)
 │   │   └── bus_itineraries/            # 1,303 daily Parquet files (stop coordinates, road distances)
 │   ├── Processed/
-│   │   ├── Final_Complete_Curitiba_Compiled/
-│   │   │   └── curitiba_complete_features.parquet # Master compiled file (14.68 GB, 525.6M rows, 38 cols)
-│   │   └── 2020_Baseline/
-│   │       └── 2020_complete_segment_features.parquet # Year 2020 baseline dataset (97.9 MB, 15.15M rows)
+│   │   └── Final_Complete_Curitiba_Compiled/
+│   │       ├── curitiba_complete_features.parquet     # Master compiled file (14.68 GB, 525.6M rows, 38 cols)
+│   │       └── curitiba_complete_features_sample.csv  # 1,000-row CSV preview
 │   └── Delhi Bus Transit Data/         # Sample Delhi GTFS-RT ingestion files
 │
 ├── Progress/                           # Sprint milestones and historical deliverables
@@ -89,7 +88,9 @@ Digital-Twin-for-Urban-Mobility-Systems/
 │   ├── 01 Oct 2026.md
 │   ├── 05 Oct 2026.md
 │   ├── 08 Oct 2026.md
-│   └── 12 Oct 2026.md
+│   ├── 12 Oct 2026.md
+│   ├── 19 Nov 2026.md
+│   └── 23 Nov 2026.md
 │
 ├── Presentations/                      # Slide decks prepared for project reviews
 │   └── Digital Twin – First Presentation (Literature Review).pptx
@@ -122,10 +123,10 @@ Houses the standalone engineering scripts that prepare data for the entire team:
 Contains all local data files:
 * **Raw Hugging Face Data (`CuritibaResearch_Bus-linear-interpolation/`):** 4.97 GB across 3 tables (`bus_tracking`, `bus_lines`, `bus_itineraries`).
 * **Master Compiled File (`Processed/Final_Complete_Curitiba_Compiled/`):** `curitiba_complete_features.parquet` (**14.68 GB**, **525,599,854 rows**, 38 features).
-* **2020 Baseline (`Processed/2020_Baseline/`):** Complete calendar year 2020 for lines 020 and 021 (15.15M rows, 97.9 MB).
+* **Delhi Transit Snapshots (`Delhi Bus Transit Data/`):** Sample real-time GTFS-RT CSV snapshots.
 
 ### 4. `Minutes of Meeting/` & `Presentations/`
-* Contains meeting minutes from our weekly discussions with our mentor from September through October 2026.
+* Contains meeting minutes from our weekly discussions with our mentor from September through November 2026.
 * Contains our formal review slide deck ([`Presentations/Digital Twin – First Presentation (Literature Review).pptx`](Presentations/Digital%20Twin%20%E2%80%93%20First%20Presentation%20%28Literature%20Review%29.pptx)).
 
 ---
@@ -160,7 +161,7 @@ pf = pq.ParquetFile(file_path)
 cols = ['departure_time', 'vehicle', 'line_code', 'distance_m', 'dwell_time_sec', 'travel_time_sec']
 df_day = pf.read_row_group(0, columns=cols).to_pandas()
 
-print(f"Loaded {len(df_day):,} records for {df_day['departure_time'].iloc[0][:10]}")
+print(f"Loaded {len(df_day):,} records for {df_day['departure_time'].iloc[0].strftime('%Y-%m-%d')}")
 print(df_day.head())
 ```
 

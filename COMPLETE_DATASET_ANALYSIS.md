@@ -82,8 +82,8 @@ This is the GIS map table that tells us where stops and roads physically are:
 * `next_stop_latitude`, `next_stop_longitude`: Coordinates of the next stop.
 * `next_stop_delta_s`: The physical road distance in meters to the next stop.
 
-### Note on Missing 2021 Data
-If you try to filter or compile `--years 2021`, it will fail. When I inspected the raw folders, I found that the Hugging Face dataset author simply never uploaded 2021. The actual dates present across the 1,224 files are:
+### Note on Missing Years (2021 and 2023)
+If you try to filter or compile `--years 2021` or `--years 2023`, it will fail. When I inspected the raw folders, I found that the Hugging Face dataset author did not upload 2021 or 2023. The actual dates present across the 1,224 files are:
 * **2017:** 315 days
 * **2018:** 341 days
 * **2019:** 337 days
@@ -148,15 +148,15 @@ These are the features I designed and added myself:
 8. `hour` (Milestone 2): Hour of departure ($0 \dots 23$).
 9. `minute` (Milestone 2): Minute of departure ($0 \dots 59$).
 10. `time_bin_5min` (Milestone 2): 288 daily 5-minute time slots ($0 \dots 287$).
-11. `time_slot` (Milestone 2): Human-readable time period (`MORNING_PEAK`, `MIDDAY`, `EVENING_PEAK`, `NIGHT`).
+11. `time_slot` (Milestone 2): 5-minute time window string (e.g. `10:15-10:20`).
 12. `day_of_week` (Milestone 4): Name of the day (`Monday`, `Tuesday`, etc.).
 13. `day_index` (Milestone 4): Day index ($0 = \text{Monday}, 6 = \text{Sunday}$).
 14. `month` (Milestone 4): Calendar month ($1 \dots 12$).
 15. `year` (Milestone 4): Year of operation.
 16. `is_weekend` (Milestone 4): 1 for Saturday and Sunday, 0 for weekdays.
-17. `is_peak_hour` (Milestone 2): 1 during morning rush (7–9 AM) and evening rush (5–7:30 PM).
-18. `peak_period` (Milestone 2): Rush hour label (`AM_PEAK`, `PM_PEAK`, `OFF_PEAK`).
-19. `segment_hist_mean_sec` (Milestone 4): Long-term historical average travel time for that specific road segment.
+17. `is_peak_hour` (Milestone 2): 1 during morning rush (7:00–9:30 AM) and evening rush (5:00–7:30 PM).
+18. `peak_period` (Milestone 2): Rush hour label (`Morning Peak (07:00-09:30)`, `Evening Peak (17:00-19:30)`, `Off-Peak`).
+19. `segment_hist_mean_sec` (Milestone 4): Average travel time for that road segment within the compiled day/weekend group (recompute strictly on the training split before modeling to avoid leakage).
 20. `congestion_index` (Milestone 2): Observed travel time divided by historical baseline.
 
 ---
@@ -202,7 +202,7 @@ When preparing features for machine learning or deep learning models, here is th
 | `itinerary_id` | `1024-1` | Raw | Specific route path variation ID |
 | `service_category`| `ALIMENTADOR`, `EXPRESSO` | Raw | Transit service tier |
 | `bus_color` | `LARANJA`, `VERMELHA` | Raw | Bus livery color |
-| `card_only` | `True`, `False` | Raw | Whether cash is accepted or card-only |
+| `card_only` | `S`, `N` | Raw | Whether card-only (`S`) or cash accepted (`N`) |
 | `direction` | `IDA`, `VOLTA` | Raw | Direction (Outbound vs Inbound) |
 | `segment_id` | `1024_1025` | Developed | Unique road link ID connecting 2 stops |
 | `from_stop_id` | `25001` | Raw | Departure stop ID |
@@ -211,9 +211,9 @@ When preparing features for machine learning or deep learning models, here is th
 | `to_stop_name` | `Rua Alberico Flores` | Raw | Arrival stop name |
 | `departure_time` | `2017-01-26 10:18:51` | Raw | Departure timestamp |
 | `arrival_time` | `2017-01-26 10:19:18` | Raw | Arrival timestamp |
-| `time_slot` | `MORNING_PEAK`, `MIDDAY` | Developed | Time of day period |
+| `time_slot` | `10:15-10:20`, `07:30-07:35` | Developed | 5-minute time window |
 | `day_of_week` | `Monday`, `Tuesday` | Developed | Day name |
-| `peak_period` | `AM_PEAK`, `PM_PEAK` | Developed | Rush hour category |
+| `peak_period` | `Morning Peak (07:00-09:30)`, `Off-Peak` | Developed | Rush hour category |
 
 ---
 
@@ -283,6 +283,6 @@ print(f"Total days available: {pf.num_row_groups:,}")
 cols = ['departure_time', 'vehicle', 'line_code', 'distance_m', 'dwell_time_sec', 'travel_time_sec']
 day_df = pf.read_row_group(0, columns=cols).to_pandas()
 
-print(f"Loaded {len(day_df):,} records for {day_df['departure_time'].iloc[0][:10]}")
+print(f"Loaded {len(day_df):,} records for {day_df['departure_time'].iloc[0].strftime('%Y-%m-%d')}")
 print(day_df.head())
 ```

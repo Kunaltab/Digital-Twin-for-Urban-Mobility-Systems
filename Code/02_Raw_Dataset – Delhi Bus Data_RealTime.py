@@ -48,7 +48,7 @@ response = requests.get(url, timeout=30)
 if response.status_code != 200:
     print("API Error:", response.status_code)
     print(response.text)
-    exit()
+    sys.exit(1)
 print("Download successful!")
 
 

@@ -15,8 +15,9 @@ Here is a quick overview of each script and what it is responsible for:
 | :--- | :--- | :--- | :--- |
 | **`01_Raw_Dataset – Curitiba Bus Linear Interpolation.py`** | Python Script | Reorganizes raw Hugging Face Parquet snapshots into clean, human-readable date partitions (`YYYY/Mon/DD-Mon-YYYY`). | 3,830 partitioned Parquet files (~4.97 GB) in `Datasets/CuritibaResearch_Bus-linear-interpolation/` |
 | **`02_Raw_Dataset – Delhi Bus Data_RealTime.py`** | Python Script | Real-time GTFS-RT protocol buffer ingestion client for Delhi bus transit (DIMTS/DTC), used for cross-city transferability tests. | Live vehicle position snapshots |
-| **`03_Complete_Compiled_Curitibia Bus Data.py`** | Python Script (565 lines) | **Master Compilation Pipeline:** Merges all 3 raw tables across all available dates (2017–2026) into a single 38-feature master Parquet file. | `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet` (14.68 GB, 525M rows) |
-| **`04_Digital_Twin_Concise_EDA.ipynb`** | Jupyter Notebook | Focused Exploratory Data Analysis covering dwell time mechanics, speed distributions, rush-hour drops, and target leakage prevention. | 10 pre-computed visual figures and distribution dashboards |
+| **`03_Complete_Compiled_Curitibia Bus Data.py`** | Python Script | **Master Compilation Pipeline:** Merges all 3 raw tables across all available dates (2017–2026) into a single 38-feature master Parquet file. | `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet` (14.68 GB, 525.6M rows) |
+| **`03_EDA on Sample Data.ipynb`** | Jupyter Notebook | Preliminary exploratory data analysis and data-quality checks on sample segment data. | Summary tables and distribution plots |
+| **`04_Digital_Twin_Concise_EDA.ipynb`** | Jupyter Notebook | Focused Exploratory Data Analysis covering travel-time distributions, correlations, hourly/daily patterns, and target leakage checks. | Summary CSVs and diagnostic plots |
 
 ---
 

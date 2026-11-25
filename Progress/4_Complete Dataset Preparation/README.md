@@ -2,9 +2,9 @@
 
 **Author:** Vishal Singh  
 **Date:** November 2026  
-**Pipeline Script:** [`build_2020_complete_dataset.py`](build_2020_complete_dataset.py) (1,042 lines)  
-**Master Compiler:** [`Code/03_Complete_Compiled_Curitibia Bus Data.py`](../../Code/03_Complete_Compiled_Curitibia%20Bus%20Data.py) (565 lines)  
-**Baseline 2020 Dataset:** `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` (15.15M rows, 97.9 MB)  
+**Pipeline Script:** [`build_2020_complete_dataset.py`](build_2020_complete_dataset.py) (1,049 lines)  
+**Master Compiler:** [`Code/03_Complete_Compiled_Curitibia Bus Data.py`](../../Code/03_Complete_Compiled_Curitibia%20Bus%20Data.py)  
+**Baseline 2020 Dataset (script output):** `Datasets/Processed/2020_Baseline/2020_complete_segment_features.parquet` (generated locally when running `build_2020_complete_dataset.py`)  
 **Master All-Years Dataset:** `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet` (525.6M rows, 14.68 GB)
 
 ---
@@ -64,5 +64,5 @@ pf = pq.ParquetFile(file_path)
 cols = ['departure_time', 'vehicle', 'line_code', 'distance_m', 'dwell_time_sec', 'travel_time_sec']
 df_day = pf.read_row_group(0, columns=cols).to_pandas()
 
-print(f"Loaded {len(df_day):,} records for {df_day['departure_time'].iloc[0][:10]}")
+print(f"Loaded {len(df_day):,} records for {df_day['departure_time'].iloc[0].strftime('%Y-%m-%d')}")
 ```

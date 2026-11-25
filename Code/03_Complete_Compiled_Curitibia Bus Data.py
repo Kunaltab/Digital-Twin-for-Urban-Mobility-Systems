@@ -16,9 +16,9 @@ Purpose:
 
 Output:
     Single Parquet File:
-      Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet
+      Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet
     CSV Preview Sample (1,000 rows):
-      Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features_sample.csv
+      Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features_sample.csv
 
 Execution:
     python "Code/03_Complete_Compiled_Curitibia Bus Data.py"
@@ -188,7 +188,7 @@ class CompleteCuritibaCompiler:
         if output_dir:
             self.output_dir = Path(output_dir)
         else:
-            self.output_dir = self.project_root / "Datasets" / "Processed" / "Complete_Curitiba_Compiled"
+            self.output_dir = self.project_root / "Datasets" / "Processed" / "Final_Complete_Curitiba_Compiled"
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         if output_file:
@@ -323,10 +323,11 @@ class CompleteCuritibaCompiler:
                         meta_cols = [c for c in ["line_code", "service_category", "line_name", "color", "card_only"] if c in meta_df.columns]
                         df_track = pd.merge(df_track, meta_df[meta_cols], on="line_code", how="left")
 
-                    # Cumulative route distance
+                    # Cumulative route distance (computed strictly within each itinerary)
                     df_itin = df_itin.sort_values(["line_code", "itinerary_id", "seq"]).drop_duplicates(["line_code", "itinerary_id", "seq", "id"]).reset_index(drop=True)
                     if "next_stop_delta_s" in df_itin.columns:
-                        df_itin["dist_m"] = df_itin.groupby(["line_code", "itinerary_id"])["next_stop_delta_s"].cumsum().shift(1).fillna(0.0)
+                        delta_s = df_itin["next_stop_delta_s"].fillna(0.0)
+                        df_itin["dist_m"] = delta_s.groupby([df_itin["line_code"], df_itin["itinerary_id"]]).cumsum() - delta_s
                     else:
                         df_itin["dist_m"] = 0.0
 
@@ -370,7 +371,11 @@ class CompleteCuritibaCompiler:
                     hours = dep_time.dt.hour
                     minutes = dep_time.dt.minute
                     bin_5min = ((hours * 60 + minutes) // 5).astype(int)
-                    time_slot = [f"{h:02d}:{(m // 5) * 5:02d}-{h:02d}:{min(59, (m // 5) * 5 + 5):02d}" for h, m in zip(hours, minutes)]
+                    end_total_min = bin_5min * 5 + 5
+                    time_slot = [
+                        f"{h:02d}:{(m // 5) * 5:02d}-{(em // 60) % 24:02d}:{em % 60:02d}"
+                        for h, m, em in zip(hours, minutes, end_total_min)
+                    ]
                     is_weekend = (dep_time.dt.weekday >= 5).astype(int)
 
                     # Peak-hour classification
@@ -406,12 +411,25 @@ class CompleteCuritibaCompiler:
                     net_moving = np.maximum(1.0, t_sec - dwell_time).round(2)
                     speed = ((d_m / t_sec) * 3.6).round(2)
 
-                    # Trip IDs
-                    n_records = mask.sum()
-                    trip_ids = [f"TRIP_{s_date.year}_{trip_counter + i:07d}" for i in range(n_records)]
-                    trip_counter += n_records
+                    # Trip IDs: group contiguous traversals per (vehicle, line_code, itinerary_id) with <= 15 min gap
+                    dep_ts = dep_time.reset_index(drop=True)
+                    arr_ts = arr_time.reset_index(drop=True)
+                    veh_s = merged["vehicle"][mask].reset_index(drop=True)
+                    line_s = l_code.reset_index(drop=True)
+                    itin_s = merged["itinerary_id"][mask].reset_index(drop=True)
+                    gap_sec = (dep_ts - arr_ts.shift(1)).dt.total_seconds().fillna(0.0)
+                    new_trip = (
+                        (veh_s != veh_s.shift(1))
+                        | (line_s != line_s.shift(1))
+                        | (itin_s != itin_s.shift(1))
+                        | (gap_sec > 900.0)
+                        | (gap_sec < 0.0)
+                    )
+                    trip_nums = trip_counter + new_trip.cumsum() - 1
+                    trip_ids = [f"TRIP_{s_date.year}_{int(t):07d}" for t in trip_nums]
+                    trip_counter += int(new_trip.sum())
 
-                    # Segment historical baseline & Congestion Index (Milestones 2 & 4)
+                    # Segment same-day baseline & Congestion Index (recompute on train split before modeling)
                     temp_df = pd.DataFrame({"segment_id": seg_id, "is_weekend": is_weekend.values, "travel_time_sec": t_sec.values})
                     seg_hist = temp_df.groupby(["segment_id", "is_weekend"])["travel_time_sec"].transform("mean").round(2)
                     congestion_idx = (t_sec.values / seg_hist).round(2)

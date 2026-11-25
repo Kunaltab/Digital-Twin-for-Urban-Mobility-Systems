@@ -29,8 +29,7 @@ Progress/
 │   └── full_segment_features_sample.csv               <-- 100-row preview
 │
 ├── 4_Complete Dataset Preparation/                    <-- [Done] 2020 dataset and full multi-year pipeline
-│   ├── build_2020_complete_dataset.py                 <-- Production pipeline script (1,042 lines)
-│   ├── date_aware_segment_features_5min.parquet       <-- Initial multi-line dataset (617k runs, ~13.1 MB)
+│   ├── build_2020_complete_dataset.py                 <-- Production pipeline script (1,049 lines)
 │   ├── date_aware_segment_features_sample.csv         <-- 100-row preview
 │   └── README.md                                      <-- Pipeline & schema documentation
 │

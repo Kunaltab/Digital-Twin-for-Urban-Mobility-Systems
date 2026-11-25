@@ -300,7 +300,7 @@ model-ready dataset covering the entire Curitiba BRT system, we implemented:
 ### Core Architecture & Innovations:
 1. **Zero Artificial Constraints:** Compiles all 1,224 available dates and all bus lines across 2017–2026.
 2. **Vectorized Traversal Extraction:** Uses Pandas vectorized shifts (`shift(-1)`) rather than row iterations, extracting ~800,000 traversals per second (~1.2 seconds per operational date).
-3. **Single File Streaming via PyArrow:** Uses `pyarrow.parquet.ParquetWriter` to stream processed batches date-by-date directly into `Datasets/Processed/Complete_Curitiba_Compiled/curitiba_complete_features.parquet`. This keeps RAM usage flat (~200–400 MB) on local machines.
+3. **Single File Streaming via PyArrow:** Uses `pyarrow.parquet.ParquetWriter` to stream processed batches date-by-date directly into `Datasets/Processed/Final_Complete_Curitiba_Compiled/curitiba_complete_features.parquet`. This keeps RAM usage flat (~200–400 MB) on local machines.
 4. **Canonical 38-Feature Schema:** Unites all features across the four project milestones:
    * **Target:** `travel_time_sec`
    * **Milestone 1:** Dynamic category-specific station dwell time priors (`dwell_time_sec`) and net moving time (`net_moving_sec`).

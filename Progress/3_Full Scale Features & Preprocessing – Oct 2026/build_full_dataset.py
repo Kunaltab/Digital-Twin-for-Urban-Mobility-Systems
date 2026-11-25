@@ -27,8 +27,11 @@ def find_dataset_directories():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.dirname(os.path.dirname(script_dir))
 
-    itin_dir = os.path.join(project_root, "Datasets", "Curitibaresearch_Bus-linear-interpolation", "bus_itineraries")
-    track_dir = os.path.join(project_root, "Datasets", "Curitibaresearch_Bus-linear-interpolation", "bus_tracking")
+    dataset_dir = os.path.join(project_root, "Datasets", "CuritibaResearch_Bus-linear-interpolation")
+    if not os.path.exists(dataset_dir):
+        dataset_dir = os.path.join(project_root, "Datasets", "Curitibaresearch_Bus-linear-interpolation")
+    itin_dir = os.path.join(dataset_dir, "bus_itineraries")
+    track_dir = os.path.join(dataset_dir, "bus_tracking")
 
     itin_files = sorted(glob.glob(os.path.join(itin_dir, "**", "*.parquet"), recursive=True))
     track_files = sorted(glob.glob(os.path.join(track_dir, "**", "*.parquet"), recursive=True))
