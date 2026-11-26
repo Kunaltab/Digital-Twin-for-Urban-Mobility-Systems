@@ -66,7 +66,7 @@ credentials.py
 #  Project-specific — Large / generated datasets
 # ════════════════════════════════════════════════════════════════════
 
-# Curitiba dataset — downloaded from Hugging Face (~5 GB, stored on Google Drive)
+# Curitiba dataset — downloaded from Hugging Face (~5 GB, managed on Hugging Face)
 # README.md inside this folder IS committed; only the data sub-folders are ignored.
 Datasets/CuritibaResearch_Bus-linear-interpolation/bus_itineraries/
 Datasets/CuritibaResearch_Bus-linear-interpolation/bus_tracking/

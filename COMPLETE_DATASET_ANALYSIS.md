@@ -141,7 +141,7 @@ These are the features I designed and added myself:
 1. **`travel_time_sec`** (Core Target): `arrival_time` minus `departure_time` in seconds.
 2. `trip_id` (Milestone 3): Groups consecutive stop rows into whole continuous bus trips across the day.
 3. `segment_id` (Milestone 2): Unique edge ID connecting Stop A to Stop B (`from_stop_id_to_stop_id`).
-4. `dwell_time_sec` (Milestone 1): Passenger boarding time calibrated by station type (~12s for tube stations, ~18s for curbside).
+4. `dwell_time_sec` (Milestone 1 & 4): Estimated passenger boarding time. In Milestone 1 (`simple_mwe.py`), this was solved via L-BFGS-B constrained trajectory resampling following Yang et al.; in the master compiler (`03_Complete_Compiled_Curitibia Bus Data.py`), it uses a fast category-based heuristic prior (`min(travel_time_sec * 0.35, adjusted_priors)` calibrated by `service_category` and `card_only`).
 5. `net_moving_sec` (Milestone 1): Travel time minus dwell time.
 6. `speed_kmh` (Milestone 1): Average commercial speed along the link ($(\text{distance} / \text{travel\_time}) \times 3.6$).
 7. `service_date` (Milestone 4): Date string (`YYYY-MM-DD`).

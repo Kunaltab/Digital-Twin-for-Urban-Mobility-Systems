@@ -110,7 +110,7 @@ This folder documents how our system evolved sprint by sprint:
 * **Milestone 2:** Cut bus routes into stop-to-stop links and discretized the 24-hour day into **288 five-minute time slots**.
 * **Milestone 3:** Scaled the pipeline to process 118,386 segment samples across 88 vehicles.
 * **Milestone 4:** Solved "route drift" across multi-year data by pairing tracking dates with identical-date route layouts.
-* **Milestone 5:** Built the sequence-aware baseline model suite (10 models), where **GBDT achieved a 21.13s MAE**, outperforming historical averages by +38.6%.
+* **Milestone 5:** Built the sequence-aware baseline model suite (11 models, including Linear/Non-Linear Classical ML and PyTorch Trip LSTM), where **Trip LSTM achieved 21.92s MAE** (+57.9%) and **Random Forest achieved 24.78s MAE** (Adjusted $R^2 = 0.7135$).
 
 ### 2. `Code/` (Production Scripts & EDA)
 Houses the standalone engineering scripts that prepare data for the entire team:
@@ -166,8 +166,8 @@ print(df_day.head())
 ```
 
 ### 3. Run the Milestone 5 Baseline Models
-To see the official benchmark comparison (where GBDT achieved a 21.13s MAE, beating historical averages by +38.6%):
+To see the official benchmark comparison (with Adjusted $R^2$, tree-depth CV, and dwell-time ablation across 11 models):
 ```bash
 jupyter lab "Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb"
 ```
-Click **"Run All"** — it executes through all 10 models (baselines, tree models, and a PyTorch Trip LSTM) in under 15 seconds.
+Click **"Run All"** — it executes through all 11 models (baselines, linear/non-linear classical ML, and PyTorch Trip LSTM) in under 20 seconds.

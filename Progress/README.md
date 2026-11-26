@@ -33,7 +33,7 @@ Progress/
 │   ├── date_aware_segment_features_sample.csv         <-- 100-row preview
 │   └── README.md                                      <-- Pipeline & schema documentation
 │
-├── 5_Baseline Travel Time Models/                     <-- [Done] Sequence-aware baseline model suite (10 models)
+├── 5_Baseline Travel Time Models/                     <-- [Done] Sequence-aware baseline model suite (11 models)
 │   ├── 05_Baseline_Travel_Time_Models.ipynb           <-- Self-contained modeling notebook
 │   ├── README.md                                      <-- Leaderboard & findings
 │   └── results/                                       <-- metrics_comparison.csv & diagnostic PNGs
@@ -81,7 +81,7 @@ Progress/
 ### 5. Baseline Travel Time Models (Nov 2026)
 * **Goal:** Test whether machine learning actually beats simple historical averages and physics formulas, using strict chronological splitting to prevent data leakage.
 * **Approach:** Structured each bus trip as a connected sequence of stops, passing the previous stop's actual travel time (`prev_travel_time_sec`) forward.
-* **Top Performer:** **Gradient Boosted Decision Trees (GBDT)** won with an average error of **21.13 seconds** ($R^2 = 0.3525$), training in under 0.6 seconds and cutting error by **+38.6%** over median guessing. Neural Network (ANN) came second at **23.67 seconds**.
+* **Top Performers:** **Trip LSTM** achieved **21.92s MAE** (+57.9% over median guessing), while **Random Forest** achieved **24.78s MAE** with the highest **Adjusted $R^2 = 0.7135$** (followed by GBDT at **27.99s MAE**). Includes 3-fold `GroupKFold` tree-depth tuning, SVM (`SVR`), and a dwell-time ablation study.
 * **Deliverables:**
   * Complete interactive notebook: [`Progress/5_Baseline Travel Time Models/05_Baseline_Travel_Time_Models.ipynb`](5_Baseline%20Travel%20Time%20Models/05_Baseline_Travel_Time_Models.ipynb)
   * Findings & scoreboard: [`Progress/5_Baseline Travel Time Models/README.md`](5_Baseline%20Travel%20Time%20Models/README.md)

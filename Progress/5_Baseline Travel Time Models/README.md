@@ -27,52 +27,60 @@ This allows the models to see how long the bus took on the **previous stop** (`p
 I tested three distinct tiers of approaches on the exact same unseen future bus trips:
 
 1. **Non-ML Reference Baselines (Simple Heuristics):**
-   * *Overall Median Guess:* Always guessing 49 seconds (the median travel time).
+   * *Overall Median Guess:* Always guessing 58 seconds (the training median travel time).
    * *Physics Rule ($d / v$):* Distance divided by free-flow urban speed (18 km/h).
    * *Bus Stop Historical Average:* Looking up what this road segment historically took in the past.
    * *Trip Last-Stop Persistence:* Guessing that the next stop will take the same time as the stop right before it.
 
-2. **Machine Learning Models (Sequence-Informed):**
-   * *Linear Regression (Ridge)*
-   * *Kalman Filter Speed Tracker:* Dynamically updates estimated speed stop-by-stop along the trip.
-   * *Neural Network (ANN / MLP):* 2-layer feedforward network.
-   * *Random Forest:* 30 decision trees with depth 12.
-   * *Gradient Boosted Decision Trees (GBDT):* Fast histogram-based boosted trees.
+2. **Linear & Non-Linear Classical ML Models (Sequence-Informed):**
+   * *Linear Classical ML:* Linear Regression (Ridge).
+   * *Non-Linear Classical ML:* Kalman Filter Speed Tracker, SVM (RBF SVR), Neural Network (ANN / MLP), Random Forest (30 trees, depth 12), and Gradient Boosted Decision Trees (GBDT).
 
 3. **Deep Sequence Model (PyTorch):**
-   * *Trip LSTM:* A 2-layer recurrent neural network that processes the entire trip as a 3D sequence tensor `[batch_size, seq_len, features]` and passes hidden memory forward across stops.
+   * *Trip LSTM:* A 2-layer recurrent neural network with `StandardScaler` normalization and validation checkpointing that processes the entire trip as a 3D sequence tensor `[batch_size, seq_len, features]`.
 
 ---
 
-## The Results (Tested on 600 Future Trips / 18,271 Stop Segments)
+## The Results (Tested on 600 Future Trips / 19,153 Stop Segments)
 
 All models were evaluated strictly on future, unobserved bus trips in chronological order:
 
-| Model / Baseline | Category | Average Error (MAE) | RMSE | R² Score | Improvement over Guess |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Gradient Boosting (GBDT)** | Trained ML Model | **21.13s** | 47.64s | **0.3525** | **+38.6%** |
-| **Neural Network (ANN)** | Trained ML Model | **23.67s** | 50.51s | **0.2722** | **+31.2%** |
-| **Random Forest** | Trained ML Model | **25.47s** | 57.02s | 0.0724 | **+26.0%** |
-| **Linear Regression** | Trained ML Model | **25.87s** | 52.18s | 0.2233 | **+24.8%** |
-| **Kalman Filter Speed Tracker** | Trained ML Model | **30.89s** | 57.95s | 0.0418 | **+10.3%** |
-| **Physics Rule ($d / v$)** | Reference Baseline | **31.11s** | 55.88s | 0.1093 | +9.6% |
-| **Trip LSTM (Deep Sequence)** | Deep Learning Model | **33.51s** | 61.60s | -0.1138 | +2.6% |
-| **Overall Median Guess** | Reference Baseline | **34.42s** | 61.47s | -0.0780 | 0.0% |
-| **Bus Stop Historical Average** | Reference Baseline | **35.69s** | 57.44s | 0.0586 | -3.7% |
-| **Trip Last-Stop Persistence** | Reference Baseline | **41.21s** | 70.69s | -0.4255 | -19.7% |
+| Model / Baseline | Category | MAE (sec) | RMSE (sec) | R² Score | Adjusted R² | Improvement over Guess |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Trip LSTM (Deep Sequence)** | Deep Sequence Model | **21.92s** | 50.36s | 0.7049 | 0.7048 | **+57.9%** |
+| **Random Forest** | Non-Linear Classical ML | **24.78s** | **45.32s** | **0.7137** | **0.7135** | **+52.4%** |
+| **Gradient Boosting (GBDT)** | Non-Linear Classical ML | **27.99s** | 48.91s | 0.6664 | 0.6663 | **+46.2%** |
+| **Bus Stop Historical Average** | Reference Baseline (Non-ML) | **33.72s** | 54.26s | 0.5896 | 0.5895 | +35.2% |
+| **Neural Network (ANN)** | Non-Linear Classical ML | **33.90s** | 54.29s | 0.5891 | 0.5889 | +34.8% |
+| **SVM (RBF SVR)** | Non-Linear Classical ML | **36.26s** | 67.16s | 0.3712 | 0.3709 | +30.3% |
+| **Kalman Filter Speed Tracker** | Non-Linear Classical ML | **39.11s** | 67.48s | 0.3651 | 0.3651 | +24.8% |
+| **Linear Regression** | Linear Classical ML | **43.20s** | 73.21s | 0.2527 | 0.2523 | +17.0% |
+| **Physics Rule ($d / v$)** | Reference Baseline (Non-ML) | **47.19s** | 100.56s | -0.4098 | -0.4099 | +9.3% |
+| **Trip Last-Stop Persistence** | Reference Baseline (Non-ML) | **50.42s** | 82.58s | 0.0494 | 0.0493 | +3.1% |
+| **Overall Median Guess** | Reference Baseline (Non-ML) | **52.03s** | 91.78s | -0.1743 | -0.1744 | 0.0% |
+
+---
+
+## Cross-Validation, Tree Depth & Dwell-Time Ablation
+
+1. **Tree Depth & Overfitting Check (3-Fold `GroupKFold` CV):**
+   * **Random Forest:** `max_depth=4` underfits (Train MAE 30.14s, Test MAE 33.01s). `max_depth=12` gives the best Test MAE (**24.78s**), while `max_depth=16` overfits (Train MAE drops to 10.12s while Test MAE worsens to 25.24s).
+   * **GBDT:** `max_depth=8` improves Test MAE to **27.02s** compared to `max_depth=None` (27.99s).
+2. **Dwell-Time Ablation (With vs. Without `dwell_time_sec`):**
+   * **Linear Regression:** 43.20s $\to$ 44.62s (+1.42s without dwell time)
+   * **Random Forest:** 24.78s $\to$ 30.15s (+5.36s without dwell time)
+   * **GBDT:** 27.99s $\to$ 35.00s (+7.00s without dwell time)
 
 ---
 
 ## What I learned from these experiments
 
-1. **Gradient Boosting (GBDT) is the clear winner for tabular baselines:**
-   * It achieved an average error of only **21.13 seconds**, easily beating the historical lookup (~35.7s) and physics rule (~31.1s).
-   * It trains in under 0.6 seconds.
+1. **Proper feature scaling unlocks Trip LSTM:**
+   * Scaling sequence features with `StandardScaler` and checkpointing on the validation set brought Trip LSTM from 33.51s down to **21.92s MAE** (+57.9% over median guessing), while **Random Forest** achieved the highest $R^2$ (**0.7137**, Adjusted $R^2$ **0.7135**).
 2. **Upstream delay information makes a massive difference:**
    * Giving models the previous stop's actual travel time (`prev_travel_time_sec`) cut errors significantly. When a bus gets stuck at Stop 2, the downstream delay is carried forward.
-3. **Why did basic LSTM perform moderately (~33.5s)?**
-   * Without extensive hyperparameter tuning or pretrained route embeddings, a basic vanilla LSTM struggles compared to tree-based models on tabular features.
-   * This directly motivates **Milestone 6**, where we use entity embeddings and causal Transformer architectures (similar to Nishant's `demo.ipynb`) to properly capture route geometry.
+3. **Foundation for Milestone 6:**
+   * This directly motivates **Milestone 6**, where we use entity embeddings, causal Transformers, and Graph Neural Networks (GNN / DCRNN) on the full multi-day dataset.
 
 ---
 

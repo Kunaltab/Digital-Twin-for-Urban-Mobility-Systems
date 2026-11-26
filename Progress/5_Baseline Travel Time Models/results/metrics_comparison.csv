@@ -1,11 +1,12 @@
-Category,Approach,Model Name,MAE (sec),RMSE (sec),R² Score,Train Time,Error Reduction vs Guess
-Trained ML Model,Boosted Trees,Gradient Boosting (GBDT),21.13,47.64,0.3525,0.56s,+38.6%
-Trained ML Model,Feedforward Neural Net,Neural Network (ANN),23.67,50.51,0.2722,2.23s,+31.2%
-Trained ML Model,Bagged Trees,Random Forest,25.47,57.02,0.0724,1.11s,+26.0%
-Trained ML Model,Linear Model,Linear Regression,25.87,52.18,0.2233,<0.01s,+24.8%
-Trained ML Model,Dynamic State-Space,Kalman Filter Speed Tracker,30.89,57.95,0.0418,0.07s,+10.3%
-Reference Baseline (Non-ML),Kinematic Formula,Physics Rule (Distance / Speed),31.11,55.88,0.1093,<0.01s,+9.6%
-Deep Sequence Model,Recurrent Neural Net (PyTorch),Trip LSTM (Deep Sequence),33.51,61.6,-0.1138,4.13s,+2.6%
-Reference Baseline (Non-ML),Fixed Constant,Overall Median Guess,34.42,61.47,-0.078,<0.01s,+0.0%
-Reference Baseline (Non-ML),Lookup Table,Bus Stop Historical Average,35.69,57.44,0.0586,0.02s,+-3.7%
-Reference Baseline (Non-ML),Sequential Heuristic,Trip Last-Stop Persistence,41.21,70.69,-0.4255,<0.01s,+-19.7%
+Category,Approach,Model Name,MAE (sec),RMSE (sec),R² Score,Adjusted R²,Train Time,Error Reduction vs Guess
+Deep Sequence Model,Recurrent Neural Net (PyTorch),Trip LSTM (Deep Sequence),21.92,50.36,0.7049,0.7048,8.00s,+57.9%
+Non-Linear Classical ML,Bagged Trees,Random Forest,24.78,45.32,0.7137,0.7135,1.40s,+52.4%
+Non-Linear Classical ML,Boosted Trees,Gradient Boosting (GBDT),27.99,48.91,0.6664,0.6663,0.48s,+46.2%
+Reference Baseline (Non-ML),Lookup Table,Bus Stop Historical Average,33.72,54.26,0.5896,0.5895,<0.01s,+35.2%
+Non-Linear Classical ML,Feedforward Neural Net,Neural Network (ANN),33.9,54.29,0.5891,0.5889,3.54s,+34.8%
+Non-Linear Classical ML,Support Vector Machine,SVM (RBF SVR),36.26,67.16,0.3712,0.3709,4.10s,+30.3%
+Non-Linear Classical ML,Dynamic State-Space,Kalman Filter Speed Tracker,39.11,67.48,0.3651,0.3651,0.06s,+24.8%
+Linear Classical ML,Linear Model,Linear Regression,43.2,73.21,0.2527,0.2523,0.01s,+17.0%
+Reference Baseline (Non-ML),Kinematic Formula,Physics Rule (Distance / Speed),47.19,100.56,-0.4098,-0.4099,<0.01s,+9.3%
+Reference Baseline (Non-ML),Sequential Heuristic,Trip Last-Stop Persistence,50.42,82.58,0.0494,0.0493,<0.01s,+3.1%
+Reference Baseline (Non-ML),Fixed Constant,Overall Median Guess,52.03,91.78,-0.1743,-0.1744,<0.01s,+0.0%
