@@ -49,7 +49,7 @@ All models were evaluated strictly on future, unobserved bus trips in chronologi
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Trip LSTM (Deep Sequence)** | Deep Sequence Model | **21.92s** | 50.36s | 0.7049 | 0.7048 | **+57.9%** |
 | **Random Forest** | Non-Linear Classical ML | **24.78s** | **45.32s** | **0.7137** | **0.7135** | **+52.4%** |
-| **Gradient Boosting (GBDT)** | Non-Linear Classical ML | **27.99s** | 48.91s | 0.6664 | 0.6663 | **+46.2%** |
+| **Gradient Boosting (GBDT)** | Non-Linear Classical ML | **27.02s** | 48.96s | 0.6658 | 0.6657 | **+48.1%** |
 | **Bus Stop Historical Average** | Reference Baseline (Non-ML) | **33.72s** | 54.26s | 0.5896 | 0.5895 | +35.2% |
 | **Neural Network (ANN)** | Non-Linear Classical ML | **33.90s** | 54.29s | 0.5891 | 0.5889 | +34.8% |
 | **SVM (RBF SVR)** | Non-Linear Classical ML | **36.26s** | 67.16s | 0.3712 | 0.3709 | +30.3% |

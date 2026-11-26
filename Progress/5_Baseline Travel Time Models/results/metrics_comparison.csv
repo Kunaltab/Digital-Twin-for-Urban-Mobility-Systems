@@ -1,12 +1,12 @@
 Category,Approach,Model Name,MAE (sec),RMSE (sec),R² Score,Adjusted R²,Train Time,Error Reduction vs Guess
-Deep Sequence Model,Recurrent Neural Net (PyTorch),Trip LSTM (Deep Sequence),21.92,50.36,0.7049,0.7048,8.00s,+57.9%
-Non-Linear Classical ML,Bagged Trees,Random Forest,24.78,45.32,0.7137,0.7135,1.40s,+52.4%
-Non-Linear Classical ML,Boosted Trees,Gradient Boosting (GBDT),27.99,48.91,0.6664,0.6663,0.48s,+46.2%
+Deep Sequence Model,Recurrent Neural Net (PyTorch),Trip LSTM (Deep Sequence),21.92,50.36,0.7049,0.7048,8.04s,+57.9%
+Non-Linear Classical ML,Bagged Trees,Random Forest,24.78,45.32,0.7137,0.7135,1.41s,+52.4%
+Non-Linear Classical ML,Boosted Trees,Gradient Boosting (GBDT),27.02,48.96,0.6658,0.6657,0.46s,+48.1%
 Reference Baseline (Non-ML),Lookup Table,Bus Stop Historical Average,33.72,54.26,0.5896,0.5895,<0.01s,+35.2%
-Non-Linear Classical ML,Feedforward Neural Net,Neural Network (ANN),33.9,54.29,0.5891,0.5889,3.54s,+34.8%
-Non-Linear Classical ML,Support Vector Machine,SVM (RBF SVR),36.26,67.16,0.3712,0.3709,4.10s,+30.3%
+Non-Linear Classical ML,Feedforward Neural Net,Neural Network (ANN),33.9,54.29,0.5891,0.5889,3.61s,+34.8%
+Non-Linear Classical ML,Support Vector Machine,SVM (RBF SVR),36.26,67.16,0.3712,0.3709,4.12s,+30.3%
 Non-Linear Classical ML,Dynamic State-Space,Kalman Filter Speed Tracker,39.11,67.48,0.3651,0.3651,0.06s,+24.8%
-Linear Classical ML,Linear Model,Linear Regression,43.2,73.21,0.2527,0.2523,0.01s,+17.0%
+Linear Classical ML,Linear Model,Linear Regression,43.2,73.21,0.2527,0.2523,<0.01s,+17.0%
 Reference Baseline (Non-ML),Kinematic Formula,Physics Rule (Distance / Speed),47.19,100.56,-0.4098,-0.4099,<0.01s,+9.3%
 Reference Baseline (Non-ML),Sequential Heuristic,Trip Last-Stop Persistence,50.42,82.58,0.0494,0.0493,<0.01s,+3.1%
 Reference Baseline (Non-ML),Fixed Constant,Overall Median Guess,52.03,91.78,-0.1743,-0.1744,<0.01s,+0.0%

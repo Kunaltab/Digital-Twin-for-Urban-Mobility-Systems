@@ -110,7 +110,8 @@ This folder documents how our system evolved sprint by sprint:
 * **Milestone 2:** Cut bus routes into stop-to-stop links and discretized the 24-hour day into **288 five-minute time slots**.
 * **Milestone 3:** Scaled the pipeline to process 118,386 segment samples across 88 vehicles.
 * **Milestone 4:** Solved "route drift" across multi-year data by pairing tracking dates with identical-date route layouts.
-* **Milestone 5:** Built the sequence-aware baseline model suite (11 models, including Linear/Non-Linear Classical ML and PyTorch Trip LSTM), where **Trip LSTM achieved 21.92s MAE** (+57.9%) and **Random Forest achieved 24.78s MAE** (Adjusted $R^2 = 0.7135$).
+* **Milestone 5:** Built the sequence-aware baseline model suite (11 models, including Linear/Non-Linear Classical ML and PyTorch Trip LSTM), where **Trip LSTM achieved 21.92s MAE** (+57.9%) and **Random Forest achieved 24.78s MAE** (RMSE 45.32s, Adjusted $R^2 = 0.7135$), alongside 3-fold `GroupKFold` tree-depth tuning and a dwell-time ablation.
+* **Milestone 6 (In Progress):** Preparing the Curitiba stop-segment graph structure for **Graph Neural Networks (GNN)** and **DCRNN** benchmarking against classical baselines (Random Forest, GBDT) using MAE, RMSE, and Adjusted $R^2$.
 
 ### 2. `Code/` (Production Scripts & EDA)
 Houses the standalone engineering scripts that prepare data for the entire team:

@@ -38,7 +38,7 @@ Progress/
 │   ├── README.md                                      <-- Leaderboard & findings
 │   └── results/                                       <-- metrics_comparison.csv & diagnostic PNGs
 │
-└── 6_Deep Learning & Sequence Models/                 <-- [Next] Deep sequence models (LSTM, Transformer, TCN)
+├── 6_Deep Learning & Sequence Models/                 <-- [In Progress] Graph Neural Networks (GNN / DCRNN), LSTM, Transformer, TCN
 ```
 
 ---
@@ -89,5 +89,9 @@ Progress/
 
 ---
 
-### 6. Deep Learning & Sequence Models (Next Step)
-* **Goal:** Take the sequential trip tensors into deep sequence architectures (LSTM with entity embeddings, causal Transformers, and Temporal Convolutional Networks as prototyped in `demo.ipynb`) to model corridor delay propagation.
+### 6. Deep Learning & Graph-Based Sequence Models (In Progress)
+* **Goal:** Model corridor-wide delay propagation on the full Curitiba dataset using **Graph Neural Networks (GNNs)**, **Diffusion Convolutional Recurrent Neural Networks (DCRNN)**, and sequence architectures (LSTM, causal Transformers, and TCNs as prototyped in `demo.ipynb`).
+* **Next Steps (from 19 Nov & 23 Nov 2026 Meetings):**
+  * Prepare the Curitiba stop-and-segment network as a graph (nodes and edges) for GNN/DCRNN training.
+  * Benchmark against implemented classical baselines (such as Random Forest and GBDT) using **MAE**, **RMSE**, and **Adjusted $R^2$**.
+  * Structure the methodology around three sub-objectives: data preparation, model architecture, and evaluation.
